@@ -1,0 +1,351 @@
+.market-open-alert__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: grid;
+    place-items: center;
+    padding: clamp(18px, 3vw, 36px);
+    overflow-y: auto;
+}
+
+/* The reusable issue-detail modal is rendered after the forced-read gate and must
+   remain independently closable above it. */
+.market-open-alert__overlay + .news-issue-detail-modal__overlay {
+    z-index: 120;
+}
+
+.market-open-alert__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: min(90vw, 880px);
+    min-height: min(58vh, 420px);
+    max-height: calc(95vh);
+    box-sizing: border-box;
+    padding: 38px 30px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.5) 0,
+            rgba(255, 255, 255, 0.5) 1px,
+            transparent 1px,
+            transparent 96px
+        ),
+        linear-gradient(180deg, #f8f9fa 0%, #eef1f3 46%, #e3e8ec 78%, #d8dee4 100%);
+    color: #041834;
+    text-align: center;
+    font-family: 'DungGeunMo', 'Malgun Gothic', sans-serif;
+    box-shadow: 0 24px 52px rgba(4, 24, 52, 0.28);
+}
+
+.market-open-alert__header {
+    width: 90%;
+    padding-bottom: 6px;
+    text-align: center;
+}
+
+.market-open-alert__header > div {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+}
+
+.market-open-alert__eyebrow {
+    margin: 0;
+    font-size: 11px;
+}
+
+.market-open-alert__eyebrow,
+.market-open-alert__header h2 {
+    font-family: 'DungGeunMo', 'Malgun Gothic', sans-serif;
+}
+
+.market-open-alert__eyebrow {
+    padding: 4px 10px;
+    border: 1px solid rgba(140, 156, 177, 0.52);
+    border-radius: 999px;
+    background: rgba(155, 203, 252, 0.16);
+    color: #2a4668;
+    letter-spacing: 0.04em;
+}
+
+.market-open-alert__header h2 {
+    margin: 0;
+    color: #041834;
+    font-size: 28px;
+    line-height: 1.2;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.48);
+}
+
+.market-open-alert__summary {
+    position: relative;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 6px 32px;
+    color: #2a4668;
+    font-family: 'DungGeunMo', 'Malgun Gothic', sans-serif;
+    font-size: 20px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.market-open-alert__summary::before,
+.market-open-alert__summary::after {
+    position: absolute;
+    top: 50%;
+    color: #7fa8cc;
+    font-family: 'DungGeunMo', 'Malgun Gothic', sans-serif;
+    font-size: 34px;
+    line-height: 1;
+    transform: translateY(-56%);
+}
+
+.market-open-alert__summary::before {
+    content: '\201C';
+    left: 4px;
+}
+
+.market-open-alert__summary::after {
+    content: '\201D';
+    right: 4px;
+}
+
+.market-open-alert__summary-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 0.9em;
+    margin-left: 2px;
+    background: currentColor;
+    vertical-align: -0.15em;
+    animation: market-open-alert-blink 5000ms steps(1) infinite;
+}
+
+@keyframes market-open-alert-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+.market-open-alert__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.market-open-alert__issue-section {
+    width: 100%;
+}
+
+.market-open-alert__issues {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.market-open-alert__issue {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: min(100%, 240px);
+    height: auto;
+    margin: 0 auto;
+    aspect-ratio: 1024 / 1536;
+    box-sizing: border-box;
+    padding: 10% 20%;
+    border: 0;
+    color: #041834;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    background: url('/assets/news/window.png') center / 100% 100% no-repeat;
+    filter: drop-shadow(0 10px 14px rgba(20, 30, 40, 0.35));
+    transition:
+        transform 160ms ease,
+        filter 160ms ease;
+}
+
+.market-open-alert__issue:hover:not(:disabled),
+.market-open-alert__issue:focus-visible {
+    transform: translateY(-3px);
+    filter: drop-shadow(0 11px 12px rgba(42, 70, 104, 0.24));
+}
+
+.market-open-alert__issue:focus-visible {
+    outline: 3px solid rgba(6, 118, 224, 0.3);
+    outline-offset: 2px;
+}
+
+.market-open-alert__issue:disabled {
+    cursor: wait;
+    opacity: 0.68;
+}
+
+.market-open-alert__issue-content {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+}
+
+.market-open-alert__issue-title-text {
+    display: -webkit-box;
+    width: 100%;
+    overflow: hidden;
+    color: #fff;
+    font-family: 'DungGeunMo', 'Malgun Gothic', sans-serif;
+    font-size: 17px;
+    white-space: normal;
+    text-shadow: -2px -1px 6px rgba(18, 45, 106, 0.7);
+}
+
+.market-open-alert__error {
+    margin: 0;
+    color: var(--color-up);
+    font-size: 13px;
+}
+
+.market-open-alert__actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    margin-bottom: 6px;
+}
+
+.market-open-alert__news-link,
+.market-open-alert__acknowledge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 35%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font: inherit;
+    font-family: 'DungGeunMo', 'Malgun Gothic', sans-serif;
+    font-size: 13px;
+    font-weight: 700 !important;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+.market-open-alert__news-link {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+}
+
+.market-open-alert__news-link:hover {
+    border-color: var(--color-green);
+    color: var(--color-gray-dark);
+}
+
+.market-open-alert__acknowledge {
+    border: 0;
+    background: var(--color-green);
+    color: white;
+    font-weight: 800 !important;
+}
+
+.market-open-alert__acknowledge:hover {
+    background: color-mix(in srgb, var(--color-green) 85%, black);
+}
+
+.market-open-alert__news-link:focus-visible,
+.market-open-alert__acknowledge:focus-visible {
+    outline: 3px solid rgba(6, 118, 224, 0.3);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .market-open-alert__issue {
+        transition: none;
+    }
+
+    .market-open-alert__summary-cursor {
+        animation: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .market-open-alert__overlay {
+        padding: 16px;
+    }
+
+    .market-open-alert__panel {
+        width: min(100%, 680px);
+        height: auto;
+        min-height: 70vh;
+        max-height: none;
+        padding: 34px 22px 26px;
+    }
+
+    .market-open-alert__header h2 {
+        font-size: 22px;
+    }
+
+    .market-open-alert__issues {
+        grid-template-columns: 1fr;
+    }
+
+    .market-open-alert__issue {
+        width: min(82%, 400px);
+        min-height: 180px;
+        margin: 0 auto;
+    }
+
+    .market-open-alert__header,
+    .market-open-alert__summary,
+    .market-open-alert__issue-section,
+    .market-open-alert__actions {
+        width: 100%;
+    }
+
+    .market-open-alert__actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .market-open-alert__news-link,
+    .market-open-alert__acknowledge {
+        justify-content: center;
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 520px) {
+    .market-open-alert__overlay {
+        padding: 12px;
+    }
+
+    .market-open-alert__panel {
+        max-height: calc(100vh - 24px);
+        padding: 28px 18px 22px;
+        border-radius: 14px;
+    }
+
+    .market-open-alert__header h2 {
+        font-size: 25px;
+    }
+}

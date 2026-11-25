@@ -1,0 +1,11 @@
+# Grafana 데이터소스 자동 등록. 기동 시 Prometheus 를 기본 데이터소스로 연결한다.
+# (수동으로 Connections > Data sources 에서 추가할 필요 없음)
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus-joojoo        # 대시보드가 이 uid 로 데이터소스를 참조한다.
+    access: proxy                 # grafana 컨테이너가 서버측에서 prometheus 로 프록시 호출
+    url: http://prometheus:9090   # 같은 joojoo-net 안의 서비스명:포트
+    isDefault: true
+    editable: false

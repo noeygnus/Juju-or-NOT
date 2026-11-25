@@ -1,0 +1,298 @@
+.ranking-table {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 24px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 3px 12px rgba(23, 64, 148, 0.13);
+}
+
+/* 페이지당 7개(PAGE_SIZE) + 내 순위 카드까지 다 떠 있을 때만 오른쪽 컬럼 높이만큼 늘어나서 채운다.
+   둘 중 하나라도 없으면 원래 크기 그대로 두고 아래쪽에 빈 공간이 남는다. */
+.ranking-table__table--full {
+    flex: 1;
+    height: 100%;
+}
+
+.ranking-table__title {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 20px;
+}
+
+.ranking-table__heading {
+    margin-bottom: 12px;
+}
+
+.ranking-table__title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ranking-table__info {
+    position: relative;
+    display: inline-flex;
+    outline: none;
+}
+
+.ranking-table__info-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--color-sky-light);
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    font-style: normal;
+    cursor: help;
+}
+
+.ranking-table__tooltip {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--color-text);
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.ranking-table__tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--color-text);
+}
+
+.ranking-table__info:hover .ranking-table__tooltip,
+.ranking-table__info:focus-visible .ranking-table__tooltip {
+    opacity: 1;
+    visibility: visible;
+}
+
+.ranking-table__updated-at {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+.ranking-table__empty {
+    padding: 24px 0;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.ranking-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.ranking-table th {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--color-divider);
+    color: var(--color-text-muted);
+    font-weight: 600;
+    text-align: center;
+}
+
+.ranking-table th:nth-child(2) {
+    text-align: left;
+}
+
+.ranking-table td {
+    padding: 12px 6px;
+    border-bottom: 1px solid var(--color-surface-subtle);
+    text-align: center;
+    vertical-align: middle;
+}
+
+.ranking-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.ranking-table__rank {
+    width: 40px;
+    text-align: center;
+}
+
+/* 순위, 닉네임, 수익 금액 열의 비율을 고정한다. */
+.ranking-table__table--balanced {
+    table-layout: fixed;
+}
+
+.ranking-table__col-rank {
+    width: 14%;
+}
+
+.ranking-table__col-nickname {
+    width: 53%;
+}
+
+.ranking-table__col-metric {
+    width: 33%;
+}
+
+.ranking-table__rank-value {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 24px;
+}
+
+.ranking-table__medal {
+    display: block;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.ranking-table__nickname {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    width: min(180px, 100%);
+    color: var(--color-text);
+    font-weight: 700 !important;
+    font-size: 15px !important;
+    line-height: 32px;
+    white-space: nowrap;
+}
+
+.ranking-table__nickname-text {
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+}
+
+.ranking-table__avatar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-green);
+    font-size: 12px;
+    font-weight: 800;
+    flex: 0 0 32px;
+    overflow: hidden;
+}
+
+.ranking-table__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.ranking-table .is-up { color: var(--color-up); font-weight: 600 !important; }
+.ranking-table .is-down { color: var(--color-down); font-weight: 600 !important; }
+.ranking-table .is-neutral { color: var(--color-text); font-weight: 600 !important; }
+
+.ranking-table__my-rank {
+    display: grid;
+    grid-template-columns: 12% 56% 32%;
+    align-items: center;
+    margin-top: 14px;
+    padding: 10px 6px;
+    border: 2px solid var(--color-green);
+    border-radius: 16px;
+    background: var(--color-green-light);
+}
+
+.ranking-table__my-rank-rank {
+    color: var(--color-green);
+    font-weight: 800;
+    font-size: 15px;
+    text-align: center;
+}
+
+.ranking-table__my-rank-nickname {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 8px;
+    color: var(--color-green);
+    font-weight: 700 !important;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.ranking-table__my-rank-amount {
+    font-weight: 700 !important;
+    font-size: 14px;
+    text-align: center;
+}
+
+.ranking-table__pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+}
+
+.ranking-table__page-arrow,
+.ranking-table__page-number {
+    display: grid;
+    place-items: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ranking-table__page-arrow:hover:not(:disabled),
+.ranking-table__page-number:hover:not(.is-active) {
+    border-color: var(--color-green);
+    color: var(--color-gray-dark);
+}
+
+.ranking-table__page-number.is-active {
+    border-color: var(--color-green);
+    background: var(--color-green);
+    color: white;
+}
+
+.ranking-table__page-number.is-active:hover {
+    background: color-mix(in srgb, var(--color-green) 85%, black);
+}
+
+.ranking-table__page-arrow:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+    .ranking-table table { display: block; min-width: 100%; overflow-x: auto; }
+}

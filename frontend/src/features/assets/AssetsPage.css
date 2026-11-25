@@ -1,0 +1,27 @@
+.stock-page {
+    font-family: "Pretendard", "Malgun Gothic", sans-serif;
+}
+
+.assets-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.assets-layout__col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.assets-layout h2 {
+    font-family: "Pretendard", "Malgun Gothic", sans-serif;
+    font-size: 20px;
+    font-weight: 800 !important;
+}
+
+@media (max-width: 900px) {
+    .assets-layout { grid-template-columns: 1fr; }
+}

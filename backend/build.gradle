@@ -1,0 +1,83 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.0.8'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.nhyh'
+version = '0.0.1-SNAPSHOT'
+description = 'joojoo'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.springframework.boot:spring-boot-starter-flyway'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+    // 주문 체결·가격 임팩트 비동기 메시징 (브로커: infra/compose.yaml 의 kafka)
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.0'
+
+    // 운영 지표를 Prometheus 스크레이프 포맷으로 노출 (actuator 는 위에서 선언)
+    runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+
+    // JWT (access token 발급/검증)
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+    compileOnly 'org.projectlombok:lombok'
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    runtimeOnly 'org.postgresql:postgresql'
+    annotationProcessor 'org.projectlombok:lombok'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-flyway-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    // OpenAPI 스펙 추출용 부팅 테스트: 실제 Postgres 컨테이너로 Flyway·ddl validate 까지 통과시킨다.
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testCompileOnly 'org.projectlombok:lombok'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+tasks.named('test') {
+    useJUnitPlatform {
+        // Docker(Testcontainers)가 필요한 스펙 추출은 일반 테스트·배포 파이프라인에서 제외하고 openApiSpec 으로만 돌린다.
+        excludeTags 'openapi-export'
+    }
+}
+
+// 앱을 부팅해 OpenAPI 스펙을 build/openapi.json 으로 추출한다. (API 변경 감지용, Docker 필요)
+tasks.register('openApiSpec', Test) {
+    description = 'Boots the app and exports the OpenAPI spec to build/openapi.json'
+    group = 'documentation'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'openapi-export'
+    }
+    // 입력이 같아도 매번 새로 추출한다. (up-to-date 로 건너뛰면 이전 브랜치의 스펙이 남는다)
+    outputs.upToDateWhen { false }
+}
+
+// Spring Boot 는 실행 가능한 boot jar 와 plain jar 두 개를 생성한다.
+// Docker 이미지 빌드 시 build/libs/*.jar 가 두 파일에 매칭되어 실패하므로 plain jar 를 비활성화한다.
+tasks.named('jar') {
+    enabled = false
+}

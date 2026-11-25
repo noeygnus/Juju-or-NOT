@@ -1,0 +1,87 @@
+.stock-page {
+    font-family: "Pretendard", "Malgun Gothic", sans-serif;
+}
+
+/* 메인 화면 패널은 그림자와 배경 대비로 구분하고 외곽 테두리는 제거 */
+.stock-page .market-status-bar,
+.stock-page .asset-summary-card,
+.stock-page .market-briefing-card,
+.stock-page .investment-ranking-preview,
+.stock-page .stock-ranking-preview {
+    border: 0;
+}
+
+.stock-main-columns {
+    display: flex;
+    align-items: stretch;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.stock-main-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.stock-main-column:first-child { flex: 2.2; }
+.stock-main-column:last-child { flex: 2.8; }
+
+.stock-main-column .asset-summary-card {
+    margin-bottom: 0;
+}
+
+/* 오른쪽 컬럼(종목/브리핑)이 더 길어서(align-items:stretch로 왼쪽 컬럼 자체 높이는 이미 맞춰지지만
+   안의 카드들은 그만큼 안 늘어남) 왼쪽 컬럼 아래쪽에 빈 공간이 남는다. 유저 5명(고정 PREVIEW_COUNT)
+   기준으로 짜인 투자 랭킹 카드가 남는 높이를 채우도록 늘린다. */
+.stock-main-column .investment-ranking-preview {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+/* 테이블 자체도 카드가 늘어난 만큼 늘어나게 하고, 늘어난 높이는 표 CSS 기본 규칙(row height
+   auto-distribution)에 따라 5개 행에 고르게 나눠진다 — 표 아래 빈 공간으로 안 남고 행 간격이 넓어짐. */
+.stock-main-column .investment-ranking-preview__table {
+    flex: 1;
+}
+
+.stock-main-column h2 {
+    font-family: "Pretendard", "Malgun Gothic", sans-serif;
+    font-size: 20px;
+    font-weight: 800 !important;
+}
+
+.stock-main-column .asset-summary-card__label { font-size: 15px; }
+.stock-main-column .asset-summary-card__total { font-size: 26px; }
+.stock-main-column .asset-summary-card__stat-label { font-size: 15px; }
+.stock-main-column .asset-summary-card__stat-value { font-size: 17px; }
+
+.stock-main-column .market-briefing-card { grid-template-columns: 1fr; }
+.stock-main-column .market-briefing-card__lead {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-divider);
+}
+.stock-main-column .market-briefing-card__headline { font-size: 17px; }
+
+.stock-main-column .investment-ranking-preview__more,
+.stock-main-column .stock-ranking-preview__more,
+.stock-main-column .asset-summary-card__more {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 500 !important;
+    text-decoration: none;
+}
+.stock-main-column .investment-ranking-preview__more:hover,
+.stock-main-column .stock-ranking-preview__more:hover,
+.stock-main-column .asset-summary-card__more:hover { color: var(--color-green); }
+.stock-main-column .investment-ranking-preview__table,
+.stock-main-column .stock-ranking-preview__table { font-size: 15px; }
+.stock-main-column .stock-ranking-preview__error { font-size: 14px; }
+.stock-main-column .stock-ranking-preview__code { font-size: 12px; }
+
+@media (max-width: 640px) {
+    .stock-main-columns { flex-direction: column; }
+    .stock-main-column { width: 100%; }
+}

@@ -1,0 +1,220 @@
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+        skipDefaultCheckout(true)
+        timeout(time: 20, unit: 'MINUTES')
+    }
+
+    environment {
+        // .env 를 Jenkins Secret file 크리덴셜(joojoo-env)로 주입 -> 임시 파일 경로가 ENV_FILE 에 바인딩된다.
+        ENV_FILE = credentials('joojoo-env')
+
+        // ── Blue-Green(2슬롯 핑퐁) 설정 ────────────────────────────────────────────
+        // 운영 nginx server(listen 443 ssl, 공개 도메인)가 아래 upstream include 파일이 가리키는 포트로 /api·/ws 를 프록시한다.
+        // 배포마다 라이브 포트가 8081 ↔ 8083 로 번갈아 이동한다(핑퐁). "현재 라이브"는 도커 상태가 아니라
+        // nginx include 파일을 읽어 판정하고, 그 반대 포트에 신 컨테이너를 띄운다.
+        IMAGE = 'joojoo-backend'           // 도커 이미지 이름(빌드 태그용)
+        CONTAINER_PREFIX = 'backend'       // 컨테이너 이름 접두어(예: backend-8081). 이미지 이름과 분리.
+        SLOT_A_PORT = '8081'
+        SLOT_B_PORT = '8083'
+        LEGACY_CONTAINER = 'backend'       // 단일 슬롯 시절 컨테이너 이름(최초 전환 1회 정리용)
+
+        NGINX_UPSTREAM_FILE = '/etc/nginx/snippets/joojoo_backend_upstream.conf'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                // Pipeline script from SCM 설정이 master 브랜치를 체크아웃한다.
+                checkout scm
+            }
+        }
+
+        stage('Test') {
+            steps {
+                // 배포 이미지 빌드(bootJar)에서 제외한 테스트를 여기서 검증한다.
+                dir('backend') {
+                    sh 'chmod +x gradlew'
+                    sh './gradlew test --no-daemon'
+                }
+            }
+        }
+
+        stage('Preflight') {
+            steps {
+                // include 파일이 없으면(사전 준비 미완료) 절대 진행하지 않는다.
+                // 없는 채로 진행하면 "신 슬롯엔 떴지만 nginx 는 구 슬롯을 본 채로 구를 종료" → 장애가 되므로 여기서 차단.
+                sh '''
+                    if [ ! -f "$NGINX_UPSTREAM_FILE" ]; then
+                        echo "ERROR: nginx upstream include 파일이 없습니다: $NGINX_UPSTREAM_FILE"
+                        echo "사전 준비(ops)가 필요합니다. deployment.md 의 nginx upstream 분리 절차를 먼저 수행하세요."
+                        exit 1
+                    fi
+                    echo "preflight ok: $(cat "$NGINX_UPSTREAM_FILE")"
+                '''
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                // 1) 이미지 빌드 — 버전 태그(롤백용) + latest. (context = backend/)
+                dir('backend') {
+                    sh 'docker build -t "$IMAGE:$BUILD_NUMBER" -t "$IMAGE:latest" .'
+                }
+
+                // 2) 라이브 슬롯 판정(nginx include 파일 기준) → 반대 포트를 타겟으로 결정
+                script {
+                    def livePort = sh(script: '''
+                        grep -oE "127[.]0[.]0[.]1:[0-9]+" "$NGINX_UPSTREAM_FILE" | grep -oE "[0-9]+$" | tail -1
+                    ''', returnStdout: true).trim()
+                    if (!livePort) {
+                        livePort = env.SLOT_A_PORT   // 판독 불가 시 안전 기본값(A 를 라이브로 가정)
+                        echo "WARN: include 에서 포트를 못 읽어 기본 라이브=${livePort} 로 가정"
+                    }
+                    env.OLD_PORT = livePort
+                    env.TARGET_PORT = (livePort == env.SLOT_A_PORT) ? env.SLOT_B_PORT : env.SLOT_A_PORT
+                    env.OLD_NAME = "${env.CONTAINER_PREFIX}-${env.OLD_PORT}"
+                    env.TARGET_NAME = "${env.CONTAINER_PREFIX}-${env.TARGET_PORT}"
+                    echo "live=${env.OLD_PORT} → target=${env.TARGET_PORT} (신 컨테이너: ${env.TARGET_NAME})"
+                }
+
+                // 3) 타겟 슬롯 선청소(이전 실패 배포의 좀비 제거) 후 신 컨테이너 기동
+                sh '''
+                    tr -d '\\r' < "$ENV_FILE" > .env.clean   # 윈도우 CRLF(\\r) 제거한 정규화 복사본
+                    set -a; . ./.env.clean; set +a           # DB_NAME 등 DB_URL 조립용 변수 로드
+                    docker rm -f "$TARGET_NAME" || true
+                    # Prometheus(joojoo-net)는 'backend' 이름으로 스크레이프한다. 슬롯명은 backend-<port>로 바뀌므로,
+                    # 고정 별칭 backend 를 부여해 어느 슬롯이 라이브든 스크레이프 대상이 유지되게 한다.
+                    docker run -d --name "$TARGET_NAME" --network joojoo-net --network-alias backend \
+                      -p 127.0.0.1:${TARGET_PORT}:8080 \
+                      --env-file .env.clean \
+                      -e SPRING_PROFILES_ACTIVE=prod \
+                      -e DB_URL="jdbc:postgresql://postgres:5432/${DB_NAME}" \
+                      -e KAFKA_BOOTSTRAP_SERVERS="kafka:9092" \
+                      -e REDIS_ENV_PREFIX="prod." \
+                      "$IMAGE:$BUILD_NUMBER"
+                    rm -f .env.clean                         # 정규화 복사본 정리
+                '''
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                // 트래픽 전환 전에 신 슬롯이 준비(readiness=UP, DB 포함)됐는지 확인한다. (최대 약 150초)
+                // 실패하면 신 컨테이너를 제거하고 파이프라인을 실패시킨다 → 구가 그대로 라이브 유지(무중단 자동 롤백).
+                sh '''
+                    for i in $(seq 1 30); do
+                        if curl -fsS "http://localhost:${TARGET_PORT}/actuator/health/readiness" > /dev/null; then
+                            echo "smoke test passed on ${TARGET_PORT}"
+                            exit 0
+                        fi
+                        echo "waiting for backend on ${TARGET_PORT} to be ready... ($i/30)"
+                        sleep 5
+                    done
+                    echo "smoke test failed: backend did not become ready on ${TARGET_PORT}"
+                    docker rm -f "$TARGET_NAME" || true
+                    exit 1
+                '''
+            }
+        }
+
+        stage('Switch & Drain') {
+            steps {
+                // 이 스테이지 순서가 무중단의 핵심: nginx 전환이 성공한 뒤에만 구를 종료한다.
+                // (전환 전에 실패하면 구가 계속 라이브라 안전.)
+                sh '''
+                    # 1) nginx 활성 포트를 신 슬롯으로 원자 전환 (문법 검사 후 graceful reload)
+                    echo "server 127.0.0.1:${TARGET_PORT};" | sudo tee "$NGINX_UPSTREAM_FILE" > /dev/null
+                    sudo nginx -t
+                    sudo nginx -s reload
+                    echo "nginx → 127.0.0.1:${TARGET_PORT}"
+
+                    # 2) 기존 연결이 신 슬롯으로 옮겨갈 짧은 여유
+                    sleep 2
+
+                    # 3) 구 슬롯 graceful 종료 (lifecycle timeout-per-shutdown-phase=20s 보다 큰 -t 30)
+                    docker stop -t 30 "$OLD_NAME" 2>/dev/null || true
+                    docker rm "$OLD_NAME" 2>/dev/null || true
+
+                    # 4) 최초 전환 1회: 단일 슬롯 시절 컨테이너(backend) 정리
+                    docker rm -f "$LEGACY_CONTAINER" 2>/dev/null || true
+
+                    # 5) 오래된 이미지 정리(디스크 보호). 현재 태그/latest 는 유지됨.
+                    docker image prune -f > /dev/null 2>&1 || true
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            script {
+                def authorName = sh(
+                    script: 'git show -s --pretty=%an',
+                    returnStdout: true
+                ).trim()
+
+                def commitHash = sh(
+                    script: 'git rev-parse --short HEAD',
+                    returnStdout: true
+                ).trim()
+
+                def commitMessage = sh(
+                    script: 'git show -s --pretty=%s',
+                    returnStdout: true
+                ).trim()
+
+                mattermostSend(
+                    color: 'good',
+                    channel: 'mr',
+                    message: """
+                        ### ✅ 백엔드 배포 성공
+                        **프로젝트:** ${env.JOB_NAME}
+                        **브랜치:** master
+                        **커밋:** `${commitHash}` - ${commitMessage}
+                        **작성자:** ${authorName}
+                        **빌드:** #${env.BUILD_NUMBER}
+
+                        [빌드 상세 보기](${env.BUILD_URL})
+                    """.stripIndent().trim()
+                )
+            }
+        }
+
+        failure {
+            script {
+                def authorName = sh(
+                    script: 'git show -s --pretty=%an',
+                    returnStdout: true
+                ).trim()
+
+                def commitHash = sh(
+                    script: 'git rev-parse --short HEAD',
+                    returnStdout: true
+                ).trim()
+
+                def commitMessage = sh(
+                    script: 'git show -s --pretty=%s',
+                    returnStdout: true
+                ).trim()
+
+                mattermostSend(
+                    color: 'danger',
+                    channel: 'mr',
+                    message: """
+                        ### 🚨 백엔드 배포 실패
+                        **프로젝트:** ${env.JOB_NAME}
+                        **브랜치:** master
+                        **커밋:** `${commitHash}` - ${commitMessage}
+                        **작성자:** ${authorName}
+                        **빌드:** #${env.BUILD_NUMBER}
+
+                        [실패 로그 확인](${env.BUILD_URL})
+                    """.stripIndent().trim()
+                )
+            }
+        }
+    }
+}

@@ -1,0 +1,23 @@
+# 운영(prod) 프로파일 override.
+# 공통 설정(application.yaml) 위에 병합되며, SPRING_PROFILES_ACTIVE=prod 로 활성화한다.
+# 운영에서 감춰야 하거나 매 기동마다 돌면 안 되는 항목을 여기서 비활성화한다.
+spring:
+  jpa:
+    show-sql: false          # 운영에서 쿼리(및 파라미터) 로그 노출 방지
+    properties:
+      hibernate:
+        format_sql: false
+
+# API 스펙 외부 노출 방지: 운영에서는 Swagger UI / api-docs 를 비활성화한다.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+# 백필은 최초 1회성 작업이므로 운영 기동 시 외부 API 재호출을 막는다.
+krx:
+  backfill:
+    enabled: false
+
+

@@ -1,0 +1,13 @@
+# Docker 빌드 컨텍스트에서 제외할 것들 (전송 속도/재현성 향상)
+node_modules
+dist
+out
+.git
+*.log
+.DS_Store
+.idea
+.vscode
+
+# 주의: .env.production 은 제외하지 않는다.
+# CI(Jenkins)가 빌드 직전 이 파일을 만들어 넣고, Vite 가 빌드 시 자동으로 읽어
+# VITE_* 운영값을 결과물에 주입한다.

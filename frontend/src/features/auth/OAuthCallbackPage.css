@@ -1,0 +1,31 @@
+.oauth-callback-page {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #75bfff url("/assets/backgrounds/airport.png") center / cover no-repeat;
+    color: #092967;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.oauth-callback-card {
+    width: min(430px, calc(100vw - 40px));
+    padding: 34px;
+    border: 3px solid #2868d8;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.94);
+    text-align: center;
+    box-shadow: 0 8px 0 rgba(11, 52, 133, 0.22);
+}
+
+.oauth-callback-card p { margin: 14px 0 22px; font-size: 16px; }
+.oauth-callback-card button {
+    padding: 12px 22px;
+    border: 0;
+    border-radius: 10px;
+    background: #2468dc;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}

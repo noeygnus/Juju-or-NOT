@@ -1,0 +1,140 @@
+pipeline {
+    agent any
+
+    options {
+        // MR 검증은 배포와 달리 병렬 실행을 허용한다. (여러 MR 동시 검증 가능)
+        skipDefaultCheckout(true)
+        timeout(time: 20, unit: 'MINUTES')
+    }
+
+    stages {
+        stage('Validate Branch Pair') {
+            steps {
+                script {
+                    // GitLab plugin 이 MR 이벤트로 주입하는 환경변수
+                    def source = env.gitlabSourceBranch ?: ''
+                    def target = env.gitlabTargetBranch ?: ''
+
+                    // 허용 조합: -> dev, dev -> release, release -> master(운영 승격)
+                    def valid =
+                        target == 'dev' ||
+                        (target == 'release' && source == 'dev') ||
+                        (target == 'master' && source == 'release')
+
+                        env.VALID_MR = valid.toString()
+
+                    if (valid) {
+                        echo "검증 대상 MR: ${source} -> ${target}"
+                    } else {
+                        // 허용되지 않은 조합은 검증하지 않고 조용히 종료한다.
+                        echo "검증 대상이 아닌 MR 조합이라 건너뜁니다: ${source} -> ${target}"
+                        currentBuild.result = 'NOT_BUILT'
+                    }
+                }
+            }
+        }
+
+        stage('Checkout') {
+            when {
+                expression {
+                    env.VALID_MR == 'true'
+                }
+            }
+            steps {
+                // GitLab 상태를 갱신하기 전에 SCM 정보를 등록한다.
+                checkout scm
+            }
+        }
+
+         stage('Merge, Build & Test') {
+                when {
+                    expression {
+                        env.VALID_MR == 'true'
+                    }
+                }
+                steps {
+                    // 머지 충돌과 빌드·테스트 실패를 모두
+                    // 하나의 GitLab 상태에 반영한다.
+                    gitlabCommitStatus(name: 'backend-build-test') {
+                        withCredentials([
+                            gitUsernamePassword(
+                                credentialsId: 'gitlab-repo-credentials',
+                                gitToolName: 'git'
+                            )
+                        ]) {
+                            sh '''
+                                git fetch --no-tags origin \
+                                    "$gitlabTargetBranch" \
+                                    "$gitlabSourceBranch"
+
+                                git checkout -B ci-merge \
+                                    "origin/$gitlabTargetBranch"
+
+                                git config user.email "ci@joojoo"
+                                git config user.name "jenkins-ci"
+
+                                git merge --no-ff --no-edit \
+                                    "origin/$gitlabSourceBranch"
+                            '''
+                        }
+
+                        dir('backend') {
+                            sh 'chmod +x gradlew'
+                            sh './gradlew clean build --no-daemon'
+                        }
+                    }
+                }
+            }
+        }
+
+    post {
+        always {
+            // 검증을 수행한 경우에만 테스트 결과 리포트를 게시한다.
+            script {
+                if (env.VALID_MR == 'true') {
+                    junit allowEmptyResults: true, testResults: 'backend/build/test-results/test/*.xml'
+                }
+            }
+        }
+
+        success {
+            script {
+                if (env.VALID_MR == 'true') {
+                    mattermostSend(
+                        color: 'good',
+                        channel: 'mr',
+                        message: """
+                            ### ✅ MR 검증 성공
+                            **프로젝트:** ${env.JOB_NAME}
+                            **MR:** !${env.gitlabMergeRequestIid} (`${env.gitlabSourceBranch}` → `${env.gitlabTargetBranch}`)
+                            **작성자:** ${env.gitlabUserName ?: env.gitlabMergeRequestLastCommit}
+                            **빌드:** #${env.BUILD_NUMBER}
+
+                            [빌드 상세 보기](${env.BUILD_URL})
+                        """.stripIndent().trim()
+                    )
+                }
+            }
+        }
+
+        failure {
+            script {
+                if (env.VALID_MR == 'true') {
+                    mattermostSend(
+                        color: 'danger',
+                        channel: 'mr',
+                        message: """
+                            ### 🚨 MR 검증 실패
+                            **프로젝트:** ${env.JOB_NAME}
+                            **MR:** !${env.gitlabMergeRequestIid} (`${env.gitlabSourceBranch}` → `${env.gitlabTargetBranch}`)
+                            **작성자:** ${env.gitlabUserName ?: env.gitlabMergeRequestLastCommit}
+                            **빌드:** #${env.BUILD_NUMBER}
+
+                            [실패 로그 확인](${env.BUILD_URL})
+                        """.stripIndent().trim()
+                    )
+                }
+            }
+        }
+    }
+}

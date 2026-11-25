@@ -1,0 +1,4 @@
+# 비밀값 env 파일은 커밋하지 않는다 (infra/.env, infra/monitoring/.env 등 하위 포함).
+# 템플릿(.env.example)은 추적한다.
+.env
+!.env.example

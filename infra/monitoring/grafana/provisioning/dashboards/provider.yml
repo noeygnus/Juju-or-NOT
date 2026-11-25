@@ -1,0 +1,13 @@
+# 대시보드 자동 로드. /etc/grafana/dashboards 의 *.json 을 'joojoo' 폴더에 띄운다.
+apiVersion: 1
+providers:
+  - name: joojoo-dashboards
+    orgId: 1
+    folder: joojoo
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30     # 파일 바뀌면 30초 내 반영
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/dashboards
+      foldersFromFilesStructure: false

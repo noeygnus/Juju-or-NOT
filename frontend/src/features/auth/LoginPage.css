@@ -1,0 +1,259 @@
+.login-page {
+    touch-action: pan-x pan-y pinch-zoom;
+    --login-ink: #092967;
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #66b6f8;
+    color: #171717;
+}
+
+.login-scene,
+.login-background {
+    position: absolute;
+    inset: 0;
+}
+
+.login-scene {
+    z-index: 1;
+    overflow: hidden;
+    opacity: 1;
+    transition: opacity 560ms ease;
+}
+
+.login-background {
+    background: #66b6f8 url("/assets/backgrounds/airport.png") center / cover no-repeat;
+    transform: scale(1);
+    transition: transform 700ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    will-change: transform;
+}
+
+.login-page--transitioning .login-background {
+    transform: scale(1.045);
+}
+
+.login-layout {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1672px;
+    height: 941px;
+    min-width: 1672px;
+    min-height: 941px;
+    overflow: hidden;
+    container-type: inline-size;
+    transform-origin: top center;
+}
+
+.login-page--transitioning .login-brand,
+.login-page--transitioning .login-benefits,
+.login-page--transitioning .login-ticket {
+    opacity: 0;
+    pointer-events: none;
+    transition-delay: 0ms;
+    transition-duration: 380ms;
+}
+
+.login-brand {
+    position: static;
+}
+.login-logo {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: 760px;
+    height: auto;
+    transform: translate(-50%, -50%);
+    transition: top 1100ms cubic-bezier(0.4, 0, 0.2, 1), left 1100ms cubic-bezier(0.4, 0, 0.2, 1), width 1100ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.login-page--ready .login-logo {
+    top: 11%;
+    left: 92.5%;
+    width: 200px;
+}
+.login-ticket {
+    position: absolute;
+    z-index: 1;
+    top: 61%;
+    left: 50%;
+    width: 600px;
+    transform: translate(-50%, calc(-50% + 28px));
+    opacity: 0;
+    pointer-events: none;
+    container-type: inline-size;
+    transition: opacity 500ms ease 650ms, transform 500ms ease 650ms;
+}
+.login-page--ready .login-ticket { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+.login-ticket-content {
+    width: 100%;
+}
+.login-intro {
+    position: absolute;
+    z-index: 1;
+    visibility: hidden;
+    top: 20%;
+    left: 50%;
+    width: 760px;
+    transform: translate(-50%, calc(-50% + 28px));
+    opacity: 0;
+    color: var(--login-ink);
+    font-family: "DungGeunMo", "Malgun Gothic", sans-serif;
+    text-align: center;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.72);
+    pointer-events: none;
+    transition: opacity 500ms ease 650ms, transform 500ms ease 650ms;
+}
+.login-page--ready .login-intro {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+}
+.login-intro__eyebrow {
+    margin: 0 0 18px;
+    font-size: 28px;
+    letter-spacing: 0.08em;
+}
+.login-intro h1 {
+    margin: 0;
+    font-size: 42px;
+    line-height: 1.3;
+}
+.login-intro__description {
+    margin: 14px 0 0;
+    font-size: 26px;
+    line-height: 1.4;
+}
+.login-benefits {
+    position: absolute;
+    z-index: 1;
+    top: 34%;
+    left: 50%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    width: 780px;
+    padding: 2cqw 2.5cqw;
+    transform: translate(-50%, calc(-50% + 28px));
+    opacity: 0;
+    pointer-events: none;
+    container-type: inline-size;
+    color: #08265c;
+    transition: opacity 500ms ease 650ms, transform 500ms ease 650ms;
+}
+.login-page--ready .login-benefits { transform: translate(-50%, -50%); opacity: 1; }
+.login-benefits::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 24px;
+    background: linear-gradient(180deg, #a6d6fb 0%, #c3e5fc 100%);
+    content: "";
+    pointer-events: none;
+}
+.login-benefit {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: 0 8px;
+    text-align: center;
+}
+.login-benefit + .login-benefit { border-left: 2px solid rgba(28, 113, 194, 0.4); }
+.login-benefit img {
+    display: block;
+    width: 14cqw;
+    height: 14cqw;
+    margin: 0 auto 0.7cqw;
+    object-fit: contain;
+    filter: drop-shadow(0 0.4cqw 0.45cqw rgba(25, 79, 145, 0.18));
+}
+.login-benefit h2 {
+    width: 100%;
+    margin: 0;
+    font-size: 3.6cqw;
+    line-height: 1.3;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+.login-benefit p {
+    width: 100%;
+    margin: 0.8cqw 0 0;
+    font-size: 2.5cqw;
+    line-height: 1.35;
+    white-space: nowrap;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+.login-providers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    width: 100%;
+    margin: 0 auto;
+    gap: 28px;
+}
+.login-provider {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr) 68px;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    height: 74px;
+    padding: 8px 26px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    font: inherit;
+    font-size: 24px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 150ms;
+}
+.login-provider:hover { filter: brightness(0.95); }
+.login-provider:focus-visible { outline: 3px solid var(--login-ink); outline-offset: 4px; }
+.login-provider--ssafy { background: #518de1; color: white; }
+.login-provider--google { background: #f1f1f1; color: #191919; }
+.login-provider-icon {
+    display: block;
+    width: 42px;
+    height: 42px;
+    margin: 0 auto;
+    object-fit: contain;
+}
+.login-provider--ssafy .login-provider-icon { width: 58px; height: 50px; }
+.login-provider--google .login-provider-icon { width: 42px; height: 42px; }
+
+.login-error {
+    position: fixed;
+    z-index: 6;
+    bottom: 22px;
+    left: 50%;
+    max-width: min(560px, calc(100vw - 40px));
+    margin: 0;
+    padding: 13px 20px;
+    transform: translateX(-50%);
+    border: 2px solid #bc3030;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #a51e2a;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(32, 42, 80, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-logo, .login-ticket, .login-benefits { transition-duration: 1ms; transition-delay: 0ms; }
+    .login-background, .login-scene { transition-duration: 1ms; }
+}
+
+.login-brand { transition: opacity 300ms ease; }
+.login-page.login-page--transitioning .login-ticket,
+.login-page.login-page--transitioning .login-benefits {
+    opacity: 0;
+    pointer-events: none;
+    transition-delay: 0ms;
+}

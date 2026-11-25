@@ -1,0 +1,204 @@
+.pnl-calendar {
+    padding: 20px 24px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 3px 12px rgba(23, 64, 148, 0.13);
+}
+
+.pnl-calendar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.pnl-calendar__header h2 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 20px;
+}
+
+.pnl-calendar__nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pnl-calendar__nav button {
+    display: grid;
+    place-items: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pnl-calendar__nav button:hover:not(:disabled) {
+    border-color: var(--color-green);
+    color: var(--color-gray-dark);
+}
+
+.pnl-calendar__label {
+    min-width: 90px;
+    color: var(--color-text);
+    font-weight: 700;
+    font-size: 14px;
+    text-align: center;
+}
+
+.pnl-calendar__today {
+    background: var(--color-green) !important;
+    border-color: var(--color-green) !important;
+    color: white !important;
+}
+
+.pnl-calendar__today:hover {
+    background: color-mix(in srgb, var(--color-green) 85%, black) !important;
+}
+
+.pnl-calendar__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.pnl-calendar__grid--head {
+    margin-bottom: 6px;
+}
+
+.pnl-calendar__weekday {
+    padding: 4px 0;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.pnl-calendar__cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+    height: 52px;
+    box-sizing: border-box;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: #f7f9fb;
+    color: var(--color-text);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.pnl-calendar__cell.is-empty {
+    background: transparent;
+    cursor: default;
+}
+
+.pnl-calendar__cell.is-future {
+    background: transparent;
+    color: #c2cbd6;
+    cursor: not-allowed;
+}
+
+.pnl-calendar__dot {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-green)
+}
+
+.pnl-calendar__day {
+    font-weight: 600;
+}
+
+.pnl-calendar__amount {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pnl-calendar__cell.is-strong-up { background: #ffd9da; }
+.pnl-calendar__cell.is-strong-up .pnl-calendar__amount { color: var(--color-up); }
+.pnl-calendar__cell.is-up { background: #ffeef0; }
+.pnl-calendar__cell.is-up .pnl-calendar__amount { color: var(--color-up); }
+.pnl-calendar__cell.is-neutral { background: var(--color-surface-subtle); }
+.pnl-calendar__cell.is-down { background: #eaf3ff; }
+.pnl-calendar__cell.is-down .pnl-calendar__amount { color: var(--color-down); }
+.pnl-calendar__cell.is-strong-down { background: #cfe3ff; }
+.pnl-calendar__cell.is-strong-down .pnl-calendar__amount { color: var(--color-down); }
+
+/* is-up/down 계열은 다크모드에서도 배경이 밝은 파스텔톤으로 남아있어서(의도적으로 미적용),
+   날짜 숫자는 배경 색상 기준으로 검은색 고정 — is-neutral(다크 대응된 배경)은 제외. */
+.pnl-calendar__cell.is-strong-up .pnl-calendar__day,
+.pnl-calendar__cell.is-up .pnl-calendar__day,
+.pnl-calendar__cell.is-down .pnl-calendar__day,
+.pnl-calendar__cell.is-strong-down .pnl-calendar__day {
+    color: #000;
+}
+
+.pnl-calendar__cell.is-selected { border-color: var(--color-green); }
+
+.pnl-calendar__legend {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-divider);
+    overflow-x: auto;
+    color: var(--color-text-muted);
+    font-size: 10px;
+}
+
+.pnl-calendar__legend-label {
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+    font-weight: 600 !important;
+    white-space: nowrap;
+}
+
+.pnl-calendar__legend span {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+}
+
+.pnl-calendar__legend i {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+}
+
+.pnl-calendar__legend i.is-strong-up { background: var(--color-up); }
+.pnl-calendar__legend i.is-up { background: #ffb3b6; }
+.pnl-calendar__legend i.is-neutral { background: #d7dee6; }
+.pnl-calendar__legend i.is-down { background: #a9c8f5; }
+.pnl-calendar__legend i.is-strong-down { background: var(--color-down); }
+
+@media (max-width: 400px) {
+    .pnl-calendar__cell { height: 44px; }
+    .pnl-calendar__amount { display: none; }
+}

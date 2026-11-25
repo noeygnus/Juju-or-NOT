@@ -1,0 +1,244 @@
+.stock-list-table {
+    display: flex;
+    flex-direction: column;
+    min-height: 640px;
+    padding: 20px 24px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 3px 12px rgba(23, 64, 148, 0.13);
+}
+
+/* 페이지당 10개(PAGE_SIZE)가 꽉 찼을 때만 오른쪽 패널(종목 상세+주문) 높이만큼 행 높이를 늘려 채운다.
+   10개 미만이면 행 높이는 원래 크기 그대로 두고 아래쪽에 빈 공간이 남는다. */
+.stock-list-table__table--full {
+    flex: 1;
+    height: 100%;
+}
+
+.stock-list-table__tabs {
+    display: flex;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--color-divider);
+}
+
+.stock-list-table__tab {
+    flex: 1;
+    padding: 10px 2px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 15px;
+    font-weight: 500 !important;
+    text-align: center;
+    cursor: pointer;
+}
+
+.stock-list-table__tab.is-active {
+    border-bottom-color: var(--color-green);
+    color: var(--color-green);
+    font-weight: 800 !important;
+}
+
+.stock-list-table__notice {
+    margin: 0 0 10px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+.stock-list-table__controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.stock-list-table__search-wrap {
+    flex: 1;
+}
+
+.stock-list-table__empty {
+    padding: 24px 0;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.stock-list-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.stock-list-table th {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--color-divider);
+    color: var(--color-text-muted);
+    font-weight: 600;
+    text-align: center;
+}
+
+.stock-list-table th.is-sortable {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.stock-list-table th.is-sortable:hover {
+    color: var(--color-gray-dark);
+}
+
+.stock-list-table th .stock-list-table__stack-line.is-sortable {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.stock-list-table th .stock-list-table__stack-line.is-sortable:hover {
+    color: var(--color-gray-dark);
+}
+
+.stock-list-table__sort-indicator {
+    display: inline-flex;
+    flex-direction: column;
+    margin-left: 3px;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.stock-list-table__sort-indicator span {
+    color: var(--color-border);
+    font-size: 8px;
+}
+
+.stock-list-table__sort-indicator span.is-active {
+    color: var(--color-green);
+}
+
+.stock-list-table td {
+    padding: 12px 6px;
+    border-bottom: 1px solid var(--color-surface-subtle);
+    text-align: center;
+}
+
+.stock-list-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.stock-list-table tr.is-selected {
+    background: var(--color-green-light);
+}
+
+.stock-list-table__row {
+    cursor: pointer;
+}
+
+.stock-list-table__row:hover {
+    background: var(--color-surface-subtle);
+}
+
+.stock-list-table__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-gray-dark);
+    font-weight: 700 !important;
+    text-decoration: none;
+}
+
+.stock-list-table__code {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--color-sky-light);
+    color: var(--color-down);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.stock-list-table .is-up { color: var(--color-up); font-weight: 700; }
+.stock-list-table .is-down { color: var(--color-down); font-weight: 700; }
+
+.stock-list-table__stack-line {
+    display: block;
+    white-space: nowrap;
+}
+
+.stock-list-table__stack-line--secondary {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--color-divider);
+}
+
+.stock-list-table__cancel-button {
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.stock-list-table__cancel-button:hover:not(:disabled) {
+    border-color: var(--color-green);
+    color: var(--color-gray-dark);
+}
+
+.stock-list-table__cancel-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.stock-list-table__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+}
+
+.stock-list-table__page-arrow,
+.stock-list-table__page-number {
+    display: grid;
+    place-items: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.stock-list-table__page-arrow:hover:not(:disabled),
+.stock-list-table__page-number:hover:not(.is-active) {
+    border-color: var(--color-green);
+    color: var(--color-gray-dark);
+}
+
+.stock-list-table__page-number.is-active {
+    border-color: var(--color-green);
+    background: var(--color-green);
+    color: white;
+}
+
+.stock-list-table__page-number.is-active:hover {
+    background: color-mix(in srgb, var(--color-green) 85%, black);
+}
+
+.stock-list-table__page-arrow:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+    .stock-list-table table { display: block; overflow-x: auto; }
+}

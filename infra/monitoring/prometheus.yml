@@ -1,0 +1,18 @@
+# Prometheus 설정. 백엔드의 /actuator/prometheus 를 주기적으로 긁어(scrape) 저장한다.
+global:
+  scrape_interval: 15s       # 15초마다 수집
+  evaluation_interval: 15s   # 15초마다 알림 룰 평가
+
+# 알림 룰 파일(같은 폴더의 alert-rules.yml 을 컨테이너에 마운트)
+rule_files:
+  - /etc/prometheus/alert-rules.yml
+
+scrape_configs:
+  - job_name: joojoo-backend
+    metrics_path: /actuator/prometheus
+    static_configs:
+      # 같은 docker 네트워크(joojoo-net) 안에서는 이름:컨테이너포트로 접근한다.
+      # 여기서 'backend'는 컨테이너명이 아니라 네트워크 별칭이다. Blue-Green 배포는 컨테이너를
+      # backend-<port>로 띄우되 --network-alias backend 를 부여하므로, 이 별칭은 절대 바꾸지 말 것.
+      # 호스트 포트 매핑과 무관하게 backend 컨테이너는 8080 을 리슨한다.
+      - targets: ['backend:8080']

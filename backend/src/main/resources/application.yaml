@@ -1,0 +1,246 @@
+spring:
+  application:
+    name: joojoo
+  profiles:
+    default: dev
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    out-of-order: true
+  # 랭킹 조회 캐시용 Redis. Lettuce 는 lazy 연결이라 서버가 떠 있지 않아도 부팅에는 영향 없음.
+  # env 미설정 시 로컬 기본값. 비밀번호는 REDIS_PASSWORD 로 주입(미설정 시 무인증 로컬 Redis 가정).
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
+  # 주문 체결·가격 임팩트 메시징. 운영/staging 은 Jenkinsfile 이 kafka:9092 를 주입하고, 로컬은 compose.dev 의 localhost:9092.
+  # 메시지는 ID(UUID 문자열)만 싣고 상세는 DB 에서 재조회하므로 key/value 모두 String 직렬화(기본값)를 쓴다.
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      # 브로커가 1대라 all = 1 이지만, 멱등 프로듀서(재전송 중복 방지)가 요구하는 값이라 명시해 둔다.
+      acks: all
+      # 브로커 장애 시 오래 붙잡혀 있지 않도록 기본값(60s/30s/120s)을 줄인다. 실패한 메시지는 outbox 에 남아
+      # relay 가 다음 주기에 다시 보내므로, 오래 기다리기보다 빨리 포기하고 재시도하는 편이 낫다.
+      # delivery.timeout.ms 는 request.timeout.ms + linger.ms 이상이어야 한다(클라이언트 검증).
+      properties:
+        # relay 는 한 건씩 ack 를 기다리므로(순서 유지) 배치로 모을 이유가 없다. 기본 5ms 대기를 없애 처리량을 올린다.
+        linger.ms: 0
+        max.block.ms: 5000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
+    consumer:
+      # 컨슈머 그룹이 처음 붙을 때(커밋된 오프셋 없음) 쌓여 있던 메시지부터 읽는다. latest 면 그사이 주문이 유실된다.
+      auto-offset-reset: earliest
+    listener:
+      # 인스턴스당 컨슈머 스레드 수 = order.accepted 파티션 수. 파티션마다 1스레드가 붙어 서로 다른 사용자의 체결을
+      # 병렬로 처리한다(같은 사용자는 같은 파티션이라 순서대로). 파티션보다 많으면 남는 스레드는 논다.
+      concurrency: 3
+  # 무중단 배포: graceful shutdown 시 진행 중 작업(요청 처리 등) 정리 최대 대기 시간.
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+# 무중단 배포: 종료(SIGTERM) 시 새 요청은 거부하고 진행 중 요청만 끝까지 처리한 뒤 종료(graceful).
+# docker stop 타임아웃은 이 값(+ lifecycle timeout)보다 크게 준다.
+server:
+  shutdown: graceful
+
+cors:
+  # 콤마 구분 다중 origin 지정 가능. env 미설정 시 운영 FE + 로컬 FE origin 사용.
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:https://j15a401.p.ssafy.io,http://localhost:5173}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  api-docs:
+    path: /v1/api-docs
+
+# actuator: health(배포 헬스체크) + prometheus(지표 스크레이프)만 노출하고, health 상세는 감춘다.
+# 그 외 엔드포인트는 노출하지 않는다(민감정보 유출 방지). prod 프로파일도 이 설정을 그대로 상속.
+management:
+  # PR2(Redis 도입) 단계: Redis 는 아직 실사용 전이라 health 집계에서 제외한다.
+  # Redis 미기동 시 /actuator/health 가 DOWN 되어 배포 헬스체크를 오판하는 것 방지. 실사용(PR4)에서 재검토.
+  health:
+    redis:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  endpoint:
+    health:
+      show-details: never
+      # 무중단 배포용 probe 활성화 → /actuator/health/readiness, /actuator/health/liveness 노출.
+      # (health 하위 경로라 별도 exposure 추가 불필요.)
+      probes:
+        enabled: true
+      # readiness(트래픽 수용 준비) 판정 기준: DB 연결 확인을 포함해, 신 슬롯 스모크 시 DB까지 준비됐는지 검증.
+      group:
+        readiness:
+          include: readinessState, db
+  metrics:
+    distribution:
+      # HTTP 응답시간 히스토그램(버킷) 발행 → Prometheus histogram_quantile 로 p95/p99 계산 가능.
+      percentiles-histogram:
+        http.server.requests: true
+      # 버킷 범위를 실제 응답시간대로 제한해 le 라벨 시계열 과다 생성을 막는다.
+      minimum-expected-value:
+        http.server.requests: 5ms
+      maximum-expected-value:
+        http.server.requests: 2s
+
+oauth:
+  providers:
+    google:
+      client-id: ${GOOGLE_CLIENT_ID}
+      client-secret: ${GOOGLE_CLIENT_SECRET}
+      redirect-uri: ${GOOGLE_REDIRECT_URI}
+      token-uri: https://oauth2.googleapis.com/token
+      userinfo-uri: https://www.googleapis.com/oauth2/v3/userinfo
+    ssafy:
+      client-id: ${SSAFY_CLIENT_ID}
+      client-secret: ${SSAFY_CLIENT_SECRET}
+      redirect-uri: ${SSAFY_REDIRECT_URI}
+      token-uri: https://project.ssafy.com/ssafy/oauth2/token
+      userinfo-uri: https://project.ssafy.com/ssafy/resources/userInfo
+
+# JWT 설정 (만료 시간 단위: 초)
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-expiration: 1800      # 30분
+  refresh-token-expiration: 1209600  # 14일
+
+# 인증 쿠키 설정
+auth:
+  # refresh token 쿠키 이름. 운영은 기본값 사용, staging 등 같은 도메인 공존 환경은 env 로 분리한다.
+  refresh-cookie-name: ${REFRESH_COOKIE_NAME:refreshToken}
+
+krx:
+  stock-price:
+    base-url: ${DATA_GO_KR_URL}
+    service-key: ${DATA_GO_KR_SERVICE_KEY}
+  etf-price:
+    base-url: ${DATA_GO_KR_ETF_URL}
+    service-key: ${DATA_GO_KR_SERVICE_KEY}
+  backfill:
+    enabled: false
+    begin-date: 2022-01-01
+    end-date: 2024-06-12
+    codes:
+      - "005930"   # 삼성전자
+      - "000660"   # SK하이닉스
+      - "035420"   # NAVER
+      - "207940"   # 삼성바이오로직스
+      - "035720"   # 카카오
+      - "005380"   # 현대차
+      - "006400"   # 삼성SDI
+      - "051910"   # LG화학
+      - "000270"   # 기아
+      - "323410"   # 카카오뱅크
+      # 유니버스 확장(V28): 저베타 방어주 6종
+      - "033780"   # KT&G
+      - "015760"   # 한국전력
+      - "017670"   # SK텔레콤
+      - "035250"   # 강원랜드
+      - "004370"   # 농심
+      - "036460"   # 한국가스공사
+    # ETF(레버리지·인버스) — etfClient 로 라우팅(getETFPriceInfo_V2)
+    etf-codes:
+      - "122630"   # KODEX 레버리지 (+2x)
+      - "069500"   # KODEX 200 (+1x)
+      - "114800"   # KODEX 인버스 (-1x)
+      - "252670"   # KODEX 200선물인버스2X (-2x)
+
+game:
+  epoch: ${GAME_EPOCH:2026-09-14T09:00:00+09:00}   # 게임 1일차 09:00. 고정 상수여야 함(재배포 안전)
+  # 이 날짜(포함)부터 토·일도 평일처럼 09:00~18:00 개장. 비우면 주말 휴장.
+  # 커서가 epoch 부터 개장 시간을 누적하므로 epoch 처럼 고정 상수로 다룬다 — 과거로 당기거나 지우면
+  # 그 사이 주말만큼 리플레이 커서가 앞뒤로 튄다(가격 점프). 기준일 이전 주말은 계속 휴장으로 센다.
+  weekend-open-since: ${GAME_WEEKEND_OPEN_SINCE:2026-09-26}
+  # 이 날짜(포함)에 시작하는 거래일부터 24시간 장(09:00~다음날 09:00). 비우면 09:00~18:00.
+  # weekend-open-since 와 같은 이유로 고정 상수다 — 기준일 이전 거래일은 계속 9시간으로 센다.
+  # 기준일 18:00 이후에 처음 배포하면 그날 18:00~배포 시각만큼 커서가 앞으로 튀므로, 기준일은 배포일(18:00 전) 이후로 둔다.
+  all-day-open-since: ${GAME_ALL_DAY_OPEN_SINCE:2026-09-30}
+  engine:
+    enabled: ${GAME_ENGINE_ENABLED:true}   # true일 때만 엔진 가동
+  # 가격 임팩트: 체결 순매수량으로 과거 궤적(base) 가격을 잠시 밀어 올리거나 내린다.
+  # 매 틱 impact = impact×decay + coefficient×순매수량 (±max 제한), 가격 = base×(1+impact).
+  # 예) 순매수 20주 → 다음 틱 +1%, 약 35초 뒤 절반, 약 2분 뒤 거의 원래 궤적.
+  price-impact:
+    coefficient-per-share: 0.0005   # 순매수 1주당 +0.05%
+    max-ratio: 0.05                 # 과거 궤적 대비 최대 ±5% (조작 방지)
+    decay-per-tick: 0.98            # 틱(1초)마다 ×0.98 (반감기 약 35초)
+
+# 챗봇 AI 서버(POST /chat) 연동. 답변 생성이 오래 걸릴 수 있어 read-timeout 을 넉넉히 둔다.
+ai:
+  chat:
+    base-url: ${AI_SERVER_URL:http://localhost:8000}
+    connect-timeout: 3s
+    read-timeout: 60s
+    # AI 처리 전용 스레드풀. 주문·포트폴리오 실시간 push 와 분리(Bulkhead)하고, 큐 초과 시 CHATBOT_BUSY 로 거부한다.
+    executor:
+      core-pool-size: ${CHAT_EXECUTOR_CORE:8}
+      max-pool-size: ${CHAT_EXECUTOR_MAX:8}
+      queue-capacity: ${CHAT_EXECUTOR_QUEUE:20}
+      keep-alive: 60s
+      await-termination: 65s
+      thread-name-prefix: chat-ai-
+
+# 랭킹 조회 백엔드 선택(rdb|redis). 기본 rdb. redis 로 바꿔 배포하면 게시판·미리보기·내순위 조회가
+# Redis(ZSET)로 가고(검색·히스토리는 항상 RDB), 계측 태그가 backend=redis 로 찍혀 A/B 비교된다.
+# env RANKING_STORE_BACKEND 로 오버라이드(전환은 재배포 시 반영).
+ranking:
+  store:
+    backend: ${RANKING_STORE_BACKEND:rdb}
+
+# Kafka 토픽. 운영·staging 이 한 브로커를 공유하므로 토픽 이름 앞에 환경 prefix 를 붙여 분리한다.
+# 운영은 빈 값(order.accepted), staging 은 Jenkinsfile.stg 가 KAFKA_ENV_PREFIX=stg. 를 주입(stg.order.accepted).
+messaging:
+  kafka:
+    env-prefix: ${KAFKA_ENV_PREFIX:}
+    # 컨슈머 1대가 3개를 모두 맡는다. 인스턴스를 늘릴 여지만 남겨 둔 값(파티션은 줄일 수 없다).
+    order-accepted-partitions: 3
+    # 가격 임팩트 컨슈머는 리더 1대에서만 돌아 병렬 이득은 없지만, 체결 토픽과 같은 규모로 맞춰 둔다.
+    order-filled-partitions: 3
+    # 컨슈머 처리 실패 재시도: 0.5 → 1 → 2 → 4 → 5초(합계 약 12.5초) 뒤에도 실패하면 <토픽>.DLT 로 반송.
+    # 재시도 동안 같은 파티션의 다음 메시지가 기다리므로(순서 유지) 너무 길게 잡지 않는다.
+    retry:
+      initial-interval: 500ms
+      multiplier: 2.0
+      max-interval: 5s
+      max-retries: 5
+  # Redis Pub/Sub 채널. 운영·staging 이 한 Redis 를 공유하므로 채널 이름 앞에 환경 prefix 를 붙여 분리한다.
+  # Kafka 와 달리 운영도 Jenkinsfile 이 REDIS_ENV_PREFIX=prod. 를 주입한다(staging 은 stg.). 주입이 빠지면
+  # 무 prefix 채널(ws:user-messages)이 되어 상대 환경과 섞이지 않는다.
+  redis:
+    env-prefix: ${REDIS_ENV_PREFIX:}
+  # Outbox relay: 미발행 행을 주기적으로 Kafka 로 발행. 공유 @Scheduled 스레드가 아닌 전용 스레드에서 돈다.
+  outbox:
+    relay:
+      enabled: ${OUTBOX_RELAY_ENABLED:true}
+      interval: 1s
+      batch-size: 100
+      # 정상 ack 는 수 ms. delivery.timeout.ms(10s)보다 길게 둬서, 기다리는 동안 프로듀서가 성공/실패를 반드시
+      # 확정하게 한다(짧으면 포기한 메시지가 뒤늦게 전송돼 결과를 모르게 됨). 전용 스레드라 길어도 다른 작업은 안 막힌다.
+      send-timeout: 15s
+    # 발행 완료 행 정리. 매일 04:30(KST)에 보관 기간이 지난 행만 배치 단위로 삭제(미발행 행은 대상 아님).
+    cleanup:
+      cron: "0 30 4 * * *"
+      retention: 7d
+      batch-size: 1000

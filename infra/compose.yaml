@@ -1,0 +1,104 @@
+services:
+  postgres:
+    image: 'postgres:16'
+    environment:
+      - 'POSTGRES_DB=${DB_NAME}'
+      - 'POSTGRES_USER=${DB_USERNAME}'
+      - 'POSTGRES_PASSWORD=${DB_PASSWORD}'
+    volumes:
+      - 'postgres_data:/var/lib/postgresql/data'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USERNAME} -d ${DB_NAME}']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - joojoo-net
+
+  redis:
+    image: 'redis:7-alpine'
+    # 비밀번호는 .env 의 REDIS_PASSWORD 로 주입(커밋 금지). 미설정 시 무인증으로 뜨므로 운영에선 반드시 설정.
+    command: ['redis-server', '--requirepass', '${REDIS_PASSWORD}']
+    environment:
+      - 'REDIS_PASSWORD=${REDIS_PASSWORD}'
+    volumes:
+      - 'redis_data:/data'
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -a "$$REDIS_PASSWORD" ping | grep -q PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - joojoo-net
+
+  kafka:
+    # 주문 체결 비동기 메시징 브로커. KRaft 단일 노드(broker+controller 겸용, ZooKeeper 없음).
+    # postgres·redis 처럼 장수 컨테이너 — Jenkins CD 밖, EC2 에서 직접 기동. 운영·staging 이 같은 브로커를 공유하므로
+    # 토픽·컨슈머 그룹은 앱 설정에서 환경별로 분리한다.
+    image: 'apache/kafka:4.0.0'
+    environment:
+      - 'KAFKA_NODE_ID=1'
+      - 'KAFKA_PROCESS_ROLES=broker,controller'
+      - 'KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093'
+      # joojoo-net 내부에서만 접근(호스트 포트 미노출) → 서비스명 kafka 로 광고.
+      - 'KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092'
+      - 'KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER'
+      - 'KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT'
+      - 'KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093'
+      # 단일 브로커라 내부 토픽 복제 계수를 1로 낮춘다(기본 3이면 컨슈머 그룹·트랜잭션이 동작하지 않음).
+      - 'KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1'
+      - 'KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1'
+      - 'KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1'
+      - 'KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0'
+      # 토픽은 앱이 명시적으로 선언한다. 오타난 토픽명이 조용히 생성되는 것을 막는다.
+      - 'KAFKA_AUTO_CREATE_TOPICS_ENABLE=false'
+      - 'KAFKA_LOG_DIRS=/var/lib/kafka/data'
+      - 'KAFKA_LOG_RETENTION_HOURS=168'
+      # 같은 EC2 에 postgres·redis·백엔드 2슬롯·모니터링이 함께 떠 있으므로 힙을 제한한다.
+      - 'KAFKA_HEAP_OPTS=-Xms256m -Xmx512m'
+    volumes:
+      - 'kafka_data:/var/lib/kafka/data'
+    healthcheck:
+      test: ['CMD-SHELL', '/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1']
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    networks:
+      - joojoo-net
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    environment:
+      - 'DB_URL=jdbc:postgresql://postgres:5432/${DB_NAME}'
+      - 'DB_USERNAME=${DB_USERNAME}'
+      - 'DB_PASSWORD=${DB_PASSWORD}'
+      # 랭킹 캐시 Redis 접속. 서비스명 redis 로 joojoo-net 내에서 접근.
+      - 'REDIS_HOST=redis'
+      - 'REDIS_PORT=6379'
+      - 'REDIS_PASSWORD=${REDIS_PASSWORD}'
+      # 주문 체결 메시징 브로커. 서비스명 kafka 로 joojoo-net 내에서 접근.
+      - 'KAFKA_BOOTSTRAP_SERVERS=kafka:9092'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    ports:
+      # nginx 가 127.0.0.1:8081 로 프록시하므로 호스트 8081 에만 바인딩 (외부 진입점은 nginx)
+      - '127.0.0.1:8081:8080'
+    networks:
+      - joojoo-net
+
+volumes:
+  postgres_data:
+    name: joojoo_pgdata
+  redis_data:
+    name: joojoo_redisdata
+  kafka_data:
+    name: joojoo_kafkadata
+
+networks:
+  joojoo-net:

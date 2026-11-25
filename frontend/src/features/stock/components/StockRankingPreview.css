@@ -1,0 +1,104 @@
+.stock-ranking-preview {
+    padding: 20px 24px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 3px 12px rgba(23, 64, 148, 0.13);
+}
+
+.stock-ranking-preview__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.stock-ranking-preview__header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.stock-ranking-preview__error {
+    margin: 0 0 12px;
+    color: #d6362c;
+    font-size: 12px;
+}
+
+.stock-ranking-preview__more {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.stock-ranking-preview__table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+}
+
+/* 순위, 종목명, 현재가, 등락률, 거래량 열의 비율을 고정한다. */
+.stock-ranking-preview__col-rank { width: 14%; }
+.stock-ranking-preview__col-name { width: 30%; }
+.stock-ranking-preview__col-price { width: 20%; }
+.stock-ranking-preview__col-change { width: 18%; }
+.stock-ranking-preview__col-volume { width: 18%; }
+
+.stock-ranking-preview__table th {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--color-divider);
+    color: var(--color-text-muted);
+    font-weight: 600 !important;
+    text-align: center;
+}
+
+.stock-ranking-preview__table td {
+    padding: 18px 6px;
+    border-bottom: 1px solid var(--color-surface-subtle);
+    font-weight: 500 !important;
+    text-align: center;
+}
+
+.stock-ranking-preview__rank {
+    width: 56px;
+    text-align: center;
+}
+
+.stock-ranking-preview__table tr:last-child td {
+    border-bottom: 0;
+}
+
+.stock-ranking-preview__row {
+    cursor: pointer;
+}
+
+.stock-ranking-preview__row:hover {
+    background: var(--color-surface-subtle);
+}
+
+.stock-ranking-preview__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text);
+    font-weight: 700 !important;
+    text-decoration: none;
+}
+
+.stock-ranking-preview__code {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--color-sky-light);
+    color: var(--color-green);
+    font-size: 10px;
+    font-weight: 800 !important;
+}
+
+.stock-ranking-preview__table .is-up { color: var(--color-up); }
+.stock-ranking-preview__table .is-down { color: var(--color-down); }
+@media (max-width: 640px) {
+    .stock-ranking-preview__table { display: block; min-width: 100%; overflow-x: auto; }
+}

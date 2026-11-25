@@ -1,0 +1,171 @@
+pipeline {
+    agent any
+
+    options {
+        // release 병합이 연달아 일어나도 배포가 겹치지 않도록 직렬화
+        disableConcurrentBuilds()
+        skipDefaultCheckout(true)
+        timeout(time: 20, unit: 'MINUTES')
+    }
+
+    environment {
+        // 운영 VITE_* 값을 담은 .env 를 Jenkins Secret file 크리덴셜로 주입.
+        FRONT_ENV_FILE = credentials('joojoo-front-env')
+
+        // 최상위 nginx 가 서빙하는 정적 파일 루트
+        DEPLOY_ROOT = '/var/www/joojoo-front'
+
+        // 스모크 테스트에 사용할 서비스 도메인
+        SERVICE_URL = 'https://j15a401.p.ssafy.io'
+
+        // 보관할 이전 릴리스 개수 (초과분은 자동 삭제)
+        KEEP_RELEASES = '5'
+
+        // 산출물 추출에 BuildKit --output 을 사용하므로 활성화
+        DOCKER_BUILDKIT = '1'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                // Pipeline script from SCM 설정이 master 브랜치를 체크아웃한다. (운영 배포)
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir('frontend') {
+                    // 1) 운영 환경변수 주입: Secret file 을 .env.production 으로 복사.
+                    //    Vite 는 운영 빌드 시 .env.production 을 자동으로 읽어
+                    //    VITE_* 값을 결과물(dist)에 박아 넣는다.
+                    sh 'cp "$FRONT_ENV_FILE" .env.production'
+
+                    // 2) Docker(BuildKit) 로 dist 를 빌드하고 호스트로 추출한다.
+                    //    --target artifact 스테이지(=scratch + /dist)를 --output 으로
+                    //    호스트에 내보내면 ./out/dist 가 생성된다. (이미지는 남지 않음)
+                    sh '''
+                        rm -rf out
+                        docker build \
+                            --target artifact \
+                            --output type=local,dest=./out \
+                            .
+                    '''
+
+                    // 3) 방금 만든 .env.production 은 워크스페이스에 남기지 않는다.
+                    sh 'rm -f .env.production'
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                // 새 버전을 별도 디렉토리에 미리 깔고, current 심볼릭 링크만
+                // 원자적으로 교체한다. (배포 중 깨진 화면 노출 방지 + 즉시 롤백 가능)
+                sh '''
+                    set -e
+                    RELEASE_DIR="${DEPLOY_ROOT}/releases/${BUILD_NUMBER}"
+
+                    mkdir -p "$RELEASE_DIR"
+                    cp -r frontend/out/dist/. "$RELEASE_DIR"/
+
+                    # current 화살표를 새 릴리스로 원자적 교체
+                    ln -sfn "$RELEASE_DIR" "${DEPLOY_ROOT}/current"
+
+                    # 오래된 릴리스 정리 (최신 KEEP_RELEASES 개만 보관)
+                    cd "${DEPLOY_ROOT}/releases"
+                    ls -1dt */ | tail -n +$((KEEP_RELEASES + 1)) | xargs -r rm -rf
+                '''
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                // 실제 서비스 도메인에 접속해 첫 화면이 정상(200)으로 뜨는지 확인.
+                // 배포 직후 반영이 늦을 수 있어 몇 차례 재시도한다.
+                sh '''
+                    for i in $(seq 1 10); do
+                        if curl -fsS "${SERVICE_URL}/" > /dev/null; then
+                            echo "smoke test passed"
+                            exit 0
+                        fi
+                        echo "waiting for site to be ready... ($i/10)"
+                        sleep 3
+                    done
+                    echo "smoke test failed: ${SERVICE_URL} did not respond"
+                    exit 1
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            script {
+                def authorName = sh(
+                    script: 'git show -s --pretty=%an',
+                    returnStdout: true
+                ).trim()
+
+                def commitHash = sh(
+                    script: 'git rev-parse --short HEAD',
+                    returnStdout: true
+                ).trim()
+
+                def commitMessage = sh(
+                    script: 'git show -s --pretty=%s',
+                    returnStdout: true
+                ).trim()
+
+                mattermostSend(
+                    color: 'good',
+                    channel: 'mr',
+                    message: """
+                        ### ✅ 프론트 배포 성공
+                        **프로젝트:** ${env.JOB_NAME}
+                        **브랜치:** master
+                        **커밋:** `${commitHash}` - ${commitMessage}
+                        **작성자:** ${authorName}
+                        **빌드:** #${env.BUILD_NUMBER}
+
+                        [빌드 상세 보기](${env.BUILD_URL})
+                    """.stripIndent().trim()
+                )
+            }
+        }
+
+        failure {
+            script {
+                def authorName = sh(
+                    script: 'git show -s --pretty=%an',
+                    returnStdout: true
+                ).trim()
+
+                def commitHash = sh(
+                    script: 'git rev-parse --short HEAD',
+                    returnStdout: true
+                ).trim()
+
+                def commitMessage = sh(
+                    script: 'git show -s --pretty=%s',
+                    returnStdout: true
+                ).trim()
+
+                mattermostSend(
+                    color: 'danger',
+                    channel: 'mr',
+                    message: """
+                        ### 🚨 프론트 배포 실패
+                        **프로젝트:** ${env.JOB_NAME}
+                        **브랜치:** master
+                        **커밋:** `${commitHash}` - ${commitMessage}
+                        **작성자:** ${authorName}
+                        **빌드:** #${env.BUILD_NUMBER}
+
+                        [실패 로그 확인](${env.BUILD_URL})
+                    """.stripIndent().trim()
+                )
+            }
+        }
+    }
+}

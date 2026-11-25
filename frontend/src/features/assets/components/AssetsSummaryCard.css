@@ -1,0 +1,96 @@
+.assets-summary-card {
+    padding: 20px 24px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--color-surface);
+    box-shadow: 0 3px 12px rgba(23, 64, 148, 0.13);
+}
+
+.assets-summary-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.assets-summary-card__header-text h2 {
+    margin: 0 0 4px;
+    color: var(--color-text);
+    font-size: 20px;
+}
+
+.assets-summary-card__header-text p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.assets-summary-card__header .assets-summary-card__stat--main {
+    flex: none;
+    text-align: right;
+}
+
+.assets-summary-card__body {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-divider);
+}
+
+.assets-summary-card__sub-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.assets-summary-card__sub-stats .assets-summary-card__stat:not(:first-child) {
+    border-left: 1px solid var(--color-divider);
+    padding-left: 16px;
+}
+
+.assets-summary-card__label {
+    margin: 0 0 6px;
+    color: var(--color-text-muted);
+    font-weight: 500 !important;
+    font-size: 15px;
+}
+
+.assets-summary-card__stat--main .assets-summary-card__label {
+    font-size: 16px;
+}
+
+.assets-summary-card__stat--main .assets-summary-card__value {
+    color: var(--color-green);
+    font-weight: 700 !important;
+    font-size: 28px;
+}
+
+.assets-summary-card__value {
+    margin: 0;
+    overflow: hidden;
+    color: var(--color-text);
+    font-weight: 600 !important;
+    font-size: 22px;
+    white-space: nowrap;
+}
+
+.assets-summary-card__value.is-up { color: var(--color-up); }
+.assets-summary-card__value.is-down { color: var(--color-down); }
+
+.assets-summary-card__day-change {
+    margin: 6px 0 0;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.assets-summary-card__day-change.is-up { color: var(--color-up); }
+.assets-summary-card__day-change.is-down { color: var(--color-down); }
+
+@media (max-width: 640px) {
+    .assets-summary-card__sub-stats { grid-template-columns: 1fr; }
+    .assets-summary-card__sub-stats .assets-summary-card__stat:not(:first-child) {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--color-divider);
+        padding-top: 12px;
+    }
+}

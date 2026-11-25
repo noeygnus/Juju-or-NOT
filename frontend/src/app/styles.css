@@ -1,0 +1,185 @@
+@font-face {
+    font-family: "Pretendard";
+    src: url("/assets/fonts/PretendardVariable.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "DungGeunMo";
+    src: url("/assets/fonts/DungGeunMo.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "HiKR";
+    src: url("/assets/fonts/HiKR-ExtraBold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "DenkiChip";
+    src: url("/assets/fonts/x10y12pxDenkiChipHangul.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+:root {
+    font-family: "DungGeunMo", "Malgun Gothic", sans-serif;
+    color: #1c3044;
+    background: #f4f5f8;
+    font-synthesis: none;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+
+    /* 주식/자산/랭킹/뉴스/챗봇 도메인 공용 색상 토큰 (담당: 장혜진) */
+    --color-primary: #2b8cfe;
+    --color-text: #1c3044;
+    --color-text-muted: #6b7a8f;
+    --color-text-faint: #8493a5;
+    --color-border: #dde5ed;
+    --color-divider: #eef1f5;
+    --color-surface: #ffffff;
+    --color-surface-subtle: #f4f7fa;
+    --color-up: #e5484d;
+    --color-down: #175bbc;
+    --color-sky-light: #f3fbff;
+    --color-gray-dark: #4b5563;
+    --color-green: #d9c847;
+    --color-green-light: rgba(217, 200, 71, 0.16);
+}
+
+/*
+ * 다크 모드 (담당: 장혜진, 주식/자산/랭킹/뉴스/챗봇 도메인 한정).
+ * 토글 버튼은 홈 화면에만 있음 — app/App.tsx가 라우트 전환마다 localStorage["homeTheme"]를
+ * 읽어 이 속성을 <html>에 반영한다. --color-primary/--color-up/--color-gray-dark/--color-green은
+ * 이미 채도가 높아 어두운 배경에서도 대비가 충분해 그대로 둔다.
+ */
+:root[data-theme="dark"] {
+    color: #e8edf4;
+    background: #10151b;
+
+    --color-text: #e8edf4;
+    --color-text-muted: #98a6ba;
+    --color-text-faint: #7a8699;
+    --color-border: #2a3441;
+    --color-divider: #232c38;
+    --color-surface: #151b23;
+    --color-surface-subtle: #1a2129;
+    --color-down: #4d9fff;
+    --color-sky-light: #1c2733;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; font-weight: 400; }
+body:has(.stock-page),
+body:has(.news-detail-page) {
+    min-height: 100vh;
+    background: var(--color-sky-light);
+}
+
+:root[data-theme="dark"] body:has(.stock-page),
+:root[data-theme="dark"] body:has(.news-detail-page) {
+    background: #212d3a;
+}
+/* DungGeunMo has a single regular face: avoid synthesized bold glyphs, which blur its pixel edges. */
+body, body * { font-synthesis: none; }
+/* 둥근모(합성 볼드 방지)용 전역 기본값. Pretendard를 쓰는 .stock-page/챗봇 패널 영역은 실제 다양한 굵기를 지원하므로 제외한다. */
+body *:not(.stock-page, .stock-page *, .chatbot-panel__overlay, .chatbot-panel__overlay *) { font-weight: 400 !important; }
+
+/* 사이트 전체 표 행/열 공통 스타일 */
+body table { border-collapse: collapse; }
+body table th,
+body table td {
+    font-family: "Pretendard", "Malgun Gothic", sans-serif;
+    font-size: 14px !important;
+    line-height: 1.4;
+    text-align: center;
+}
+body table th { padding: 8px 6px; border-bottom: 1px solid var(--color-divider); font-weight: 600 !important; }
+body table td { padding: 12px 6px; border-bottom: 1px solid var(--color-surface-subtle); font-weight: 400 !important; }
+body table tr:last-child td { border-bottom: 0; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a:focus-visible { outline: 3px solid #2274dd; outline-offset: 5px; }
+.header { position: relative; height: 70px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; background: white; border-bottom: 1px solid #e2e8f0; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap; }
+.brand img { display: block; height: 44px; width: auto; }
+.brand__tagline { font-size: 11px; line-height: 1.4; color: #8493a5; font-weight: 500; }
+nav { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 20px; }
+nav a { display: flex; align-items: center; justify-content: center; gap: 6px; width: 96px; padding: 8px 10px; border-radius: 999px; text-decoration: none; white-space: nowrap; font-family: inherit; font-weight: 600; font-size: 14px; color: #1c3044; position: relative; transition: transform 0.15s ease; }
+.nav-icon { display: block; width: 30px; height: 30px; object-fit: contain; }
+.nav-icon--game { width: 32px; height: 32px; }
+nav a.active { color: #175bbc; font-weight: 700; transform: scale(1.18); }
+.header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.profile-menu { position: relative; }
+.profile-menu__trigger { display: flex; align-items: center; gap: 4px; height: 46px; padding: 4px 14px; border: 1px solid #dde5ed; border-radius: 10px; background: white; box-shadow: 0 2px 8px rgba(23, 64, 148, 0.1); color: #1732af; cursor: pointer; }
+.profile-menu__avatar { display: block; width: 32px; height: 32px; border-radius: 50%; object-fit: contain; }
+.profile-menu__avatar--empty { border: 1px solid #d6e1ec; background: #edf3f9; }
+.profile-menu__trigger strong { font-family: inherit; font-size: 14px; color: #1c3044; }
+.profile-menu__balance { display: flex; align-items: center; color: #175bbc; font-weight: 600; font-size: 14px; }
+.profile-menu__balance-icon { display: block; width: 32px; height: 32px; object-fit: contain; }
+.profile-menu__arrow { display: block; width: 16px; height: 16px; object-fit: contain; transition: transform 0.15s ease; }
+.profile-menu__arrow.is-open { transform: rotate(180deg); }
+.profile-menu__list { position: absolute; top: calc(100% + 10px); right: 0; z-index: 20; display: grid; gap: 0; min-width: 168px; padding: 4px; border: 1px solid #dde5ed; border-radius: 18px; background: white; box-shadow: 0 12px 28px rgba(23, 64, 148, 0.14); }
+.profile-menu__list::before { content: ""; position: absolute; z-index: -1; top: -7px; right: 20px; width: 12px; height: 12px; background: white; border-left: 1px solid #dde5ed; border-top: 1px solid #dde5ed; border-radius: 2px; transform: rotate(45deg); }
+.profile-menu__list button { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: #1c3044; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.35; text-align: left; cursor: pointer; }
+.profile-menu__list-icon { display: block; width: 28px; height: 28px; object-fit: contain; }
+.profile-menu__list button:hover { background: #f4f7fa; }
+.profile-menu__list button span { flex: 1; }
+.profile-menu__list button.profile-menu__list-item--danger:hover { background: #fee2e2; }
+.page { max-width: 1168px; margin: 0 auto; padding: 16px 24px 64px; }
+.intro { padding: 32px 0 48px; }
+.intro h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.3; margin: 16px 0; letter-spacing: -0.04em; }
+.eyebrow { color: #175bbc; font-weight: 700; }
+.feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.panel { padding: 32px; background: white; border: 1px solid #dde5ed; border-radius: 20px; }
+.panel h2 { margin: 12px 0; }
+.panel p { margin-bottom: 24px; }
+.button { display: inline-block; padding: 12px 20px; border-radius: 10px; background: #175bbc; color: white; font-weight: 700; text-decoration: none; }
+.button:hover { background: #10458f; }
+.secondary { background: #e9f1ff; color: #175bbc; }
+.secondary:hover { background: #d8e7ff; }
+.game-page { width: 100vw; height: 100vh; margin: 0; padding: 0; overflow: hidden; background: #061631; }
+.flight-game { position: relative; width: 100vw; height: 100vh; background: #061631; color: #eff7ff; display: grid; place-items: center; }
+.game-container { width: 100vw; height: 100vh; overflow: hidden; background: #168de8; border: 0; border-radius: 0; box-shadow: none; touch-action: none; }
+/* Match the main screen: the game always fills the browser viewport without letterboxing. */
+.game-container canvas { display: block; width: 100% !important; height: 100% !important; }
+.game-load-state {
+    display: grid;
+    width: 100vw;
+    min-height: 100vh;
+    padding: 32px;
+    place-items: center;
+    background: #061631;
+    color: #eff7ff;
+    text-align: center;
+}
+.game-load-state__card { display: grid; max-width: 520px; gap: 18px; }
+.game-load-state__card h1, .game-load-state__card p { margin: 0; }
+.game-load-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.game-load-state__actions button {
+    padding: 12px 20px;
+    border: 1px solid #8fb8ff;
+    border-radius: 8px;
+    background: #173982;
+    color: #ffffff;
+    cursor: pointer;
+}
+.game-load-state__actions button:hover { background: #c18424; }
+.skip-link { position: fixed; top: -100px; left: 16px; padding: 12px; background: white; z-index: 10; }
+.skip-link:focus { top: 12px; }
+@media (max-width: 640px) {
+    .header { height: auto; padding-top: 12px; padding-bottom: 12px; flex-direction: column; align-items: flex-start; gap: 12px; }
+    nav { position: static; left: auto; top: auto; transform: none; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .panel { padding: 24px; }
+    .page { padding-top: 24px; }
+}

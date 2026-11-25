@@ -1,0 +1,194 @@
+.wrong-notes {
+    position: absolute;
+    top: 25.5%;
+    left: 11.4%;
+    width: 77.5%;
+    height: 61.5%;
+    overflow: hidden;
+    color: #082c6d;
+}
+.wrong-notes__toolbar {
+    display: flex;
+    height: 4.5cqw;
+    align-items: center;
+    justify-content: space-between;
+}
+.wrong-notes__count {
+    display: flex;
+    align-items: center;
+    gap: 0.7cqw;
+    min-height: 3.8cqw;
+    padding: 0.55cqw 1.1cqw;
+    border: 0.18cqw solid #68aaf0;
+    border-radius: 0.75cqw;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: inset 0 0 0 0.05cqw #d9edff;
+    font-size: 1.15cqw;
+    font-weight: 800;
+}
+.wrong-notes__count strong { color: #1674eb; font-size: 1.9cqw; }
+
+/* "최신순" 정렬 — 종목 페이지(StockListTable) "거래량 순" 드롭다운과 같은 구조(네이티브 select 대신
+   버튼+옵션패널 커스텀 드롭다운)로 맞춤. 색상/단위(cqw)는 이 페이지 기존 톤을 그대로 유지. */
+.wrong-notes__sort-menu {
+    position: relative;
+}
+
+.wrong-notes__sort-custom {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 3.8cqw;
+    min-width: 8cqw;
+    padding: 0.55cqw 2.2cqw 0.55cqw 1.1cqw;
+    border: 0.15cqw solid #88c5f6;
+    border-radius: 0.75cqw;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: inset 0 0 0 0.05cqw #d9edff;
+    color: inherit;
+    font: inherit;
+    font-size: 1.15cqw;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.wrong-notes__sort-custom::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 1.1cqw;
+    width: 0.55cqw;
+    height: 0.55cqw;
+    border-right: 0.16cqw solid #1674eb;
+    border-bottom: 0.16cqw solid #1674eb;
+    transform: translateY(-65%) rotate(45deg);
+}
+
+.wrong-notes__sort-options {
+    position: absolute;
+    top: calc(100% + 0.5cqw);
+    left: 0;
+    z-index: 5;
+    min-width: 100%;
+    padding: 0.35cqw;
+    border: 0.14cqw solid #88c5f6;
+    border-radius: 0.75cqw;
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 0.6cqw 1.6cqw rgba(8, 35, 91, 0.18);
+}
+
+.wrong-notes__sort-options button {
+    display: block;
+    width: 100%;
+    padding: 0.6cqw 0.8cqw;
+    border: 0;
+    border-radius: 0.6cqw;
+    background: transparent;
+    color: #082c6d;
+    font: inherit;
+    font-size: 1.05cqw;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.wrong-notes__sort-options button.is-active,
+.wrong-notes__sort-options button:hover {
+    background: #eaf4ff;
+    color: #1674eb;
+}
+.wrong-notes__count {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.wrong-notes__empty { display: grid; height: 85%; place-items: center; color: #315b8e; font-size: 1.4cqw; font-weight: 800; }
+.wrong-notes__list {
+    height: calc(100% - 5.6cqw);
+    margin-top: 1.2%;
+    padding: 0 0.4cqw 0.5cqw 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.wrong-notes__list::-webkit-scrollbar { width: 0; height: 0; }
+.wrong-note { margin-bottom: 0.8cqw; overflow: hidden; border: 0.14cqw solid #88c5f6; border-radius: 0.9cqw; background: rgba(255, 255, 255, 0.9); }
+.wrong-note.is-expanded { border-color: #0876e7; }
+.wrong-note__summary { position: relative; min-height: 6.6cqw; padding: 1cqw 6.6cqw 0.8cqw 1.3cqw; }
+.wrong-note__meta { display: flex; align-items: center; gap: 0.9cqw; font-size: 0.9cqw; }
+.wrong-note__meta span { padding: 0.18cqw 0.8cqw; border-radius: 1cqw; background: #2685e8; color: white; }
+.wrong-note__meta time { color: #7188aa; }
+.wrong-note h2 { margin: 0.45cqw 0 0; font-size: 1.25cqw; }
+.wrong-note h2 b { color: #d60921; font-size: 1.5cqw; }
+.wrong-note__actions { position: absolute; top: 50%; right: 1.5cqw; display: flex; gap: 0.8cqw; transform: translateY(-50%); }
+.wrong-note__actions button { width: 2.6cqw; height: 2.6cqw; border: 0; border-radius: 50%; background: #f7fbff; color: #07318a; font-size: 1.6cqw; font-weight: 900; cursor: pointer; }
+.wrong-note__delete { position: relative; overflow: hidden; }
+.wrong-note__delete:disabled { opacity: 0.55; cursor: wait; }
+.wrong-note__trash-icon { position: absolute; top: 50%; left: 50%; display: block; width: 6.8cqw; height: 6.8cqw; max-width: none; object-fit: contain; pointer-events: none; transform: translate(-50%, -50%); }
+.wrong-note__detail { display: grid; grid-template-columns: 1fr 1fr 2.6fr; gap: 1.4cqw; margin: 0 1.2cqw 1.1cqw; padding: 1.5cqw; border: 0.12cqw solid #a8d4f5; border-radius: 0.8cqw; background: #edf8ffcc; }
+.wrong-note__answer { display: grid; min-height: 6cqw; align-content: center; justify-items: center; border-radius: 0.8cqw; font-size: 1cqw; }
+.wrong-note__answer strong { margin-top: 0.5cqw; font-size: 1.45cqw; }
+.wrong-note__answer--mine { border: 0.12cqw solid #ffc9c9; background: #fff4f2; color: #d93434; }
+.wrong-note__answer--correct { border: 0.12cqw solid #bde8cd; background: #f1fff5; color: #09934d; }
+.wrong-note__explanation { padding-left: 1.2cqw; border-left: 0.12cqw solid #9dc9ed; font-size: 0.95cqw; }
+.wrong-note__explanation strong { color: #1674d4; font-size: 1.15cqw; }
+.wrong-note__explanation p { margin: 0.55cqw 0 0; line-height: 1.5; }
+
+.wrong-note-delete-modal__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: rgba(9, 32, 82, 0.48);
+}
+
+.wrong-note-delete-modal__dialog {
+    width: 34cqw;
+    padding: 2.3cqw 2.6cqw 2.1cqw;
+    border: 0.18cqw solid #4f86e4;
+    border-radius: 1.4cqw;
+    background: rgba(250, 253, 255, 0.98);
+    color: #092b64;
+    text-align: center;
+    box-shadow: 0 1cqw 2.4cqw rgba(8, 35, 91, 0.3);
+}
+
+.wrong-note-delete-modal__dialog h2 {
+    margin: 0;
+    font-size: 1.8cqw;
+}
+
+.wrong-note-delete-modal__dialog p {
+    margin: 1.1cqw 0 1.8cqw;
+    font-size: 1.05cqw;
+    line-height: 1.6;
+}
+
+.wrong-note-delete-modal__actions {
+    display: flex;
+    justify-content: center;
+    gap: 1cqw;
+}
+
+.wrong-note-delete-modal__actions button {
+    width: 8cqw;
+    height: 3.2cqw;
+    border: 0.14cqw solid #4f78d8;
+    border-radius: 0.65cqw;
+    background: #f4f8ff;
+    color: #264b91;
+    font-size: 1.05cqw;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.wrong-note-delete-modal__actions button:hover:not(:disabled),
+.wrong-note-delete-modal__actions button:focus-visible {
+    background: #4d73d8;
+    color: #fff;
+}
+
+.wrong-note-delete-modal__actions button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}

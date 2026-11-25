@@ -1,0 +1,40 @@
+.holding-summary-card {
+    padding: 18px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 3px 12px rgba(23, 64, 148, 0.13);
+}
+
+.holding-summary-card__title {
+    margin: 0 0 12px;
+    font-size: 20px;
+}
+
+.holding-summary-card__empty {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.holding-summary-card__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 8px;
+}
+
+.holding-summary-card__label {
+    margin: 0 0 4px;
+    color: var(--color-text-muted);
+    font-size: 11px;
+}
+
+.holding-summary-card__value {
+    margin: 0;
+    color: var(--color-text);
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.holding-summary-card__value.is-up { color: var(--color-up); }
+.holding-summary-card__value.is-down { color: var(--color-down); }

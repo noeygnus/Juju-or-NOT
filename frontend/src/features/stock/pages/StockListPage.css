@@ -1,0 +1,87 @@
+.stock-page {
+    font-family: "Pretendard", "Malgun Gothic", sans-serif;
+}
+
+.stock-list-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: stretch;
+    gap: 20px;
+}
+
+.stock-list-empty {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(23, 64, 148, 0.16);
+}
+
+/* .stock-list-empty는 공용 .panel(app/styles.css)의 흰 배경/테두리를 그대로 쓰므로,
+   공용 클래스는 안 건드리고 이 조합에만 다크 오버라이드를 얹는다. */
+:root[data-theme="dark"] .stock-list-empty {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+}
+
+.stock-list-empty h1 {
+    margin: 0 0 6px;
+    font-weight: 600 !important;
+}
+
+.stock-list-empty__image {
+    width: 300px;
+    height: 300px;
+    object-fit: contain;
+}
+
+.stock-list-empty p {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+/* 종목 리스트 화면의 텍스트는 공통 컴포넌트의 기본 크기보다 2px 크게 표시한다. */
+.stock-list-page {
+    font-size: 18px;
+}
+
+.stock-list-page .stock-banner__text p:first-child { font-size: 18px; }
+.stock-list-page .stock-banner__text h2 { font-size: 22px; }
+.stock-list-page .stock-banner__text p:last-child { font-size: 15px; }
+
+.stock-list-page .stock-list-table__tab { font-size: 18px; }
+.stock-list-page .stock-list-table__search-wrap .search-input__field,
+.stock-list-page .stock-list-table__empty,
+.stock-list-page .stock-list-table table,
+.stock-list-page .stock-list-table__page-arrow,
+.stock-list-page .stock-list-table__page-number { font-size: 15px; }
+.stock-list-page .stock-list-table__code { font-size: 12px; }
+
+.stock-list-page .stock-detail-panel__code { font-size: 13px; }
+.stock-list-page .stock-detail-panel__header h2 { font-size: 20px; }
+.stock-list-page .stock-detail-panel__price-value { font-size: 22px; }
+.stock-list-page .stock-detail-panel__change { font-size: 15px; }
+.stock-list-page .stock-detail-panel__stat-label { font-size: 13px; }
+.stock-list-page .stock-detail-panel__stat-value { font-size: 15px; }
+.stock-list-page .stock-detail-panel__tab { font-size: 14px; }
+
+.stock-list-page .holding-summary-card__title { font-size: 20px; }
+.stock-list-page .holding-summary-card__empty { font-size: 15px; }
+.stock-list-page .holding-summary-card__label { font-size: 13px; }
+.stock-list-page .holding-summary-card__value { font-size: 16px; }
+
+.stock-list-page .order-form__field-label { font-size: 15px; }
+.stock-list-page .order-form__stepper span { font-size: 16px; }
+.stock-list-page .order-form__quick-buttons button { font-size: 14px; }
+.stock-list-page .order-form__field-value { font-size: 17px; }
+.stock-list-page .order-form__submit { font-size: 16px; }
+.stock-list-page .order-form__message { font-size: 14px; }
+
+.stock-list-page .stock-list-empty h1 { font-size: 34px; }
+.stock-list-page .stock-list-empty p { font-size: 18px; }
+
+@media (max-width: 720px) {
+    .stock-list-layout { grid-template-columns: 1fr; }
+}

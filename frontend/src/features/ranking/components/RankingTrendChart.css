@@ -1,0 +1,111 @@
+.ranking-trend-chart {
+    padding: 20px 24px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 3px 12px rgba(23, 64, 148, 0.13);
+}
+
+.ranking-trend-chart__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.ranking-trend-chart__header h2 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 20px;
+}
+
+.ranking-trend-chart__title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ranking-trend-chart__info {
+    position: relative;
+    display: inline-flex;
+    outline: none;
+}
+
+.ranking-trend-chart__info-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--color-sky-light);
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    font-style: normal;
+    cursor: help;
+}
+
+.ranking-trend-chart__tooltip {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--color-text);
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.ranking-trend-chart__tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--color-text);
+}
+
+.ranking-trend-chart__info:hover .ranking-trend-chart__tooltip,
+.ranking-trend-chart__info:focus-visible .ranking-trend-chart__tooltip {
+    opacity: 1;
+    visibility: visible;
+}
+
+.ranking-trend-chart__chart-wrap {
+    position: relative;
+}
+
+.ranking-trend-chart__chart {
+    width: 100%;
+}
+
+.ranking-trend-chart__badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--color-green);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ranking-trend-chart__note {
+    margin: 10px 0 0;
+    color: var(--color-text-faint);
+    font-size: 11px;
+    text-align: right;
+}

@@ -1,0 +1,31 @@
+# 주문 접수 알림 룰.
+# 핵심 원칙: 예상된 4xx 거부(outcome=rejected)에는 알림을 걸지 않는다(정상 신호).
+#           예상치 못한 5xx 서버 오류(outcome=error)에만 알림을 건다.
+groups:
+  - name: order-alerts
+    rules:
+      # 최근 5분간 주문 접수 중 서버 오류(5xx)가 1건이라도 발생하면 경보.
+      - alert: OrderServerError
+        expr: sum(increase(order_failure_total{outcome="error"}[5m])) > 0
+        for: 0m
+        labels:
+          severity: critical
+          service: joojoo-backend
+        annotations:
+          summary: "주문 접수 중 서버 오류(5xx) 발생"
+          description: "최근 5분간 order_failure_total{outcome=error} 가 {{ $value | printf \"%.0f\" }}건 증가. 체결/접수 파이프라인 예외 로그를 확인하세요."
+
+      # (선택) 실패율이 비정상적으로 높을 때 — rejected 포함 전체 실패 비중이 50% 초과.
+      # 오탐이 잦으면 threshold(0.5)나 기간(10m)을 조정하거나 이 룰을 비활성화한다.
+      - alert: OrderHighFailureRate
+        expr: |
+          sum(increase(order_failure_total[10m]))
+          /
+          clamp_min(sum(increase(order_requests_total[10m])), 1) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          service: joojoo-backend
+        annotations:
+          summary: "주문 실패율 50% 초과"
+          description: "최근 10분 주문 실패 비율이 {{ $value | printf \"%.0%%\" }} 입니다. 대부분 rejected 라면 정상일 수 있으니 outcome 분포를 확인하세요."

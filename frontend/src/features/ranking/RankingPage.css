@@ -1,0 +1,35 @@
+.stock-page {
+    font-family: "Pretendard", "Malgun Gothic", sans-serif;
+}
+
+.ranking-layout {
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) 1fr;
+    align-items: stretch;
+    gap: 20px;
+}
+
+.ranking-layout > * {
+    min-width: 0;
+}
+
+.ranking-layout__col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.ranking-layout__col > * {
+    min-width: 0;
+}
+
+.ranking-layout h2 {
+    font-family: "Pretendard", "Malgun Gothic", sans-serif;
+    font-size: 20px;
+    font-weight: 800 !important;
+}
+
+@media (max-width: 900px) {
+    .ranking-layout { grid-template-columns: 1fr; }
+}

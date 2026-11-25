@@ -1,0 +1,29 @@
+.search-input {
+    position: relative;
+}
+
+.search-input__icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 14px;
+    height: 14px;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+.search-input__field {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px 9px 32px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.search-input__field:focus-visible {
+    outline: 2px solid var(--color-down);
+    outline-offset: 1px;
+}
