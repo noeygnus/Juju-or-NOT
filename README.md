@@ -13,9 +13,6 @@
 - **자산·랭킹**: 수익률 캘린더, 보유 자산, 투자 랭킹과 추이를 확인합니다.
 - **소셜 로그인**: Google, SSAFY OAuth 로그인을 지원합니다.
 
-
-```
-
 ## 기술 스택
 
 | 영역 | 사용 기술 |
@@ -26,15 +23,15 @@
 | AI | FastAPI, Sentence Transformers, GMS(OpenAI 호환 API) |
 | Infra | Docker Compose, Jenkins, Nginx, Prometheus, Grafana |
 
-## 실행방법 및 순서
+## 실행 방법 및 순서
 
-인프라부터 실행합니다. `infra/.env.example`을 참고해 `infra/.env`에 DB와 Redis 값을 설정해야 합니다.
+인프라부터 실행합니다. `infra/.env`에 `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `REDIS_PASSWORD`를 설정해야 합니다.
 
 ```bash
 cd infra
 docker compose up -d postgres redis kafka
 ```
-->  별도 터미널에서 실행합니다.
+아래 서비스는 각각 별도 터미널에서 실행합니다.
 
 ```bash
 # backend
