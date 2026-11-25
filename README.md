@@ -48,3 +48,17 @@ cd ai
 uv sync
 uv run uvicorn app.main:app --reload --port 8000
 ```
+
+## 화면 미리보기
+
+| 홈 | 자산 |
+| --- | --- |
+| ![홈 화면](frontend/src/features/assets/components/home.jpg) | ![자산 화면](frontend/src/features/assets/components/assets.jpg) |
+
+| 뉴스 브리핑 | AI 챗봇 |
+| --- | --- |
+| ![뉴스 브리핑 화면](frontend/src/features/assets/components/briefing.jpg) | ![AI 챗봇 화면](frontend/src/features/assets/components/chat.jpg) |
+
+| 서비스 화면 1 | 서비스 화면 2 |
+| --- | --- |
+| ![서비스 화면 1](frontend/src/features/assets/components/image%2029.png) | ![서비스 화면 2](frontend/src/features/assets/components/image%2039.png) |
